@@ -1,0 +1,1958 @@
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 1
+
+
+   1              		.syntax unified
+   2              		.cpu cortex-m3
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.thumb
+  14              		.syntax unified
+  15              		.file	"isr_TS.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.text.isr_TS_Interrupt,"ax",%progbits
+  20              		.align	2
+  21              		.global	isr_TS_Interrupt
+  22              		.thumb
+  23              		.thumb_func
+  24              		.type	isr_TS_Interrupt, %function
+  25              	isr_TS_Interrupt:
+  26              	.LFB3:
+  27              		.file 1 "Generated_Source\\PSoC5\\isr_TS.c"
+   1:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+   2:Generated_Source\PSoC5/isr_TS.c **** * File Name: isr_TS.c  
+   3:Generated_Source\PSoC5/isr_TS.c **** * Version 1.71
+   4:Generated_Source\PSoC5/isr_TS.c **** *
+   5:Generated_Source\PSoC5/isr_TS.c **** *  Description:
+   6:Generated_Source\PSoC5/isr_TS.c **** *   API for controlling the state of an interrupt.
+   7:Generated_Source\PSoC5/isr_TS.c **** *
+   8:Generated_Source\PSoC5/isr_TS.c **** *
+   9:Generated_Source\PSoC5/isr_TS.c **** *  Note:
+  10:Generated_Source\PSoC5/isr_TS.c **** *
+  11:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+  12:Generated_Source\PSoC5/isr_TS.c **** * Copyright 2008-2015, Cypress Semiconductor Corporation.  All rights reserved.
+  13:Generated_Source\PSoC5/isr_TS.c **** * You may use this file only in accordance with the license, terms, conditions, 
+  14:Generated_Source\PSoC5/isr_TS.c **** * disclaimers, and limitations in the end user license agreement accompanying 
+  15:Generated_Source\PSoC5/isr_TS.c **** * the software package with which this file was provided.
+  16:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+  17:Generated_Source\PSoC5/isr_TS.c **** 
+  18:Generated_Source\PSoC5/isr_TS.c **** 
+  19:Generated_Source\PSoC5/isr_TS.c **** #include <cydevice_trm.h>
+  20:Generated_Source\PSoC5/isr_TS.c **** #include <CyLib.h>
+  21:Generated_Source\PSoC5/isr_TS.c **** #include <isr_TS.h>
+  22:Generated_Source\PSoC5/isr_TS.c **** #include "cyapicallbacks.h"
+  23:Generated_Source\PSoC5/isr_TS.c **** 
+  24:Generated_Source\PSoC5/isr_TS.c **** #if !defined(isr_TS__REMOVED) /* Check for removal by optimization */
+  25:Generated_Source\PSoC5/isr_TS.c **** 
+  26:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+  27:Generated_Source\PSoC5/isr_TS.c **** *  Place your includes, defines and code here 
+  28:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************/
+  29:Generated_Source\PSoC5/isr_TS.c **** /* `#START isr_TS_intc` */
+  30:Generated_Source\PSoC5/isr_TS.c **** extern uint8 flag_ts;
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 2
+
+
+  31:Generated_Source\PSoC5/isr_TS.c **** extern uint16 ticks;    
+  32:Generated_Source\PSoC5/isr_TS.c **** //extern double motor(double vi);
+  33:Generated_Source\PSoC5/isr_TS.c **** //extern double vi; 
+  34:Generated_Source\PSoC5/isr_TS.c **** //extern int16 vi_int;
+  35:Generated_Source\PSoC5/isr_TS.c **** /* `#END` */
+  36:Generated_Source\PSoC5/isr_TS.c **** 
+  37:Generated_Source\PSoC5/isr_TS.c **** #ifndef CYINT_IRQ_BASE
+  38:Generated_Source\PSoC5/isr_TS.c **** #define CYINT_IRQ_BASE      16
+  39:Generated_Source\PSoC5/isr_TS.c **** #endif /* CYINT_IRQ_BASE */
+  40:Generated_Source\PSoC5/isr_TS.c **** #ifndef CYINT_VECT_TABLE
+  41:Generated_Source\PSoC5/isr_TS.c **** #define CYINT_VECT_TABLE    ((cyisraddress **) CYREG_NVIC_VECT_OFFSET)
+  42:Generated_Source\PSoC5/isr_TS.c **** #endif /* CYINT_VECT_TABLE */
+  43:Generated_Source\PSoC5/isr_TS.c **** 
+  44:Generated_Source\PSoC5/isr_TS.c **** /* Declared in startup, used to set unused interrupts to. */
+  45:Generated_Source\PSoC5/isr_TS.c **** CY_ISR_PROTO(IntDefaultHandler);
+  46:Generated_Source\PSoC5/isr_TS.c **** 
+  47:Generated_Source\PSoC5/isr_TS.c **** 
+  48:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+  49:Generated_Source\PSoC5/isr_TS.c **** * Function Name: isr_TS_Start
+  50:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+  51:Generated_Source\PSoC5/isr_TS.c **** *
+  52:Generated_Source\PSoC5/isr_TS.c **** * Summary:
+  53:Generated_Source\PSoC5/isr_TS.c **** *  Set up the interrupt and enable it. This function disables the interrupt, 
+  54:Generated_Source\PSoC5/isr_TS.c **** *  sets the default interrupt vector, sets the priority from the value in the
+  55:Generated_Source\PSoC5/isr_TS.c **** *  Design Wide Resources Interrupt Editor, then enables the interrupt to the 
+  56:Generated_Source\PSoC5/isr_TS.c **** *  interrupt controller.
+  57:Generated_Source\PSoC5/isr_TS.c **** *
+  58:Generated_Source\PSoC5/isr_TS.c **** * Parameters:  
+  59:Generated_Source\PSoC5/isr_TS.c **** *   None
+  60:Generated_Source\PSoC5/isr_TS.c **** *
+  61:Generated_Source\PSoC5/isr_TS.c **** * Return:
+  62:Generated_Source\PSoC5/isr_TS.c **** *   None
+  63:Generated_Source\PSoC5/isr_TS.c **** *
+  64:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+  65:Generated_Source\PSoC5/isr_TS.c **** void isr_TS_Start(void)
+  66:Generated_Source\PSoC5/isr_TS.c **** {
+  67:Generated_Source\PSoC5/isr_TS.c ****     /* For all we know the interrupt is active. */
+  68:Generated_Source\PSoC5/isr_TS.c ****     isr_TS_Disable();
+  69:Generated_Source\PSoC5/isr_TS.c **** 
+  70:Generated_Source\PSoC5/isr_TS.c ****     /* Set the ISR to point to the isr_TS Interrupt. */
+  71:Generated_Source\PSoC5/isr_TS.c ****     isr_TS_SetVector(&isr_TS_Interrupt);
+  72:Generated_Source\PSoC5/isr_TS.c **** 
+  73:Generated_Source\PSoC5/isr_TS.c ****     /* Set the priority. */
+  74:Generated_Source\PSoC5/isr_TS.c ****     isr_TS_SetPriority((uint8)isr_TS_INTC_PRIOR_NUMBER);
+  75:Generated_Source\PSoC5/isr_TS.c **** 
+  76:Generated_Source\PSoC5/isr_TS.c ****     /* Enable it. */
+  77:Generated_Source\PSoC5/isr_TS.c ****     isr_TS_Enable();
+  78:Generated_Source\PSoC5/isr_TS.c **** }
+  79:Generated_Source\PSoC5/isr_TS.c **** 
+  80:Generated_Source\PSoC5/isr_TS.c **** 
+  81:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+  82:Generated_Source\PSoC5/isr_TS.c **** * Function Name: isr_TS_StartEx
+  83:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+  84:Generated_Source\PSoC5/isr_TS.c **** *
+  85:Generated_Source\PSoC5/isr_TS.c **** * Summary:
+  86:Generated_Source\PSoC5/isr_TS.c **** *  Sets up the interrupt and enables it. This function disables the interrupt,
+  87:Generated_Source\PSoC5/isr_TS.c **** *  sets the interrupt vector based on the address passed in, sets the priority 
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 3
+
+
+  88:Generated_Source\PSoC5/isr_TS.c **** *  from the value in the Design Wide Resources Interrupt Editor, then enables 
+  89:Generated_Source\PSoC5/isr_TS.c **** *  the interrupt to the interrupt controller.
+  90:Generated_Source\PSoC5/isr_TS.c **** *  
+  91:Generated_Source\PSoC5/isr_TS.c **** *  When defining ISR functions, the CY_ISR and CY_ISR_PROTO macros should be 
+  92:Generated_Source\PSoC5/isr_TS.c **** *  used to provide consistent definition across compilers:
+  93:Generated_Source\PSoC5/isr_TS.c **** *  
+  94:Generated_Source\PSoC5/isr_TS.c **** *  Function definition example:
+  95:Generated_Source\PSoC5/isr_TS.c **** *   CY_ISR(MyISR)
+  96:Generated_Source\PSoC5/isr_TS.c **** *   {
+  97:Generated_Source\PSoC5/isr_TS.c **** *   }
+  98:Generated_Source\PSoC5/isr_TS.c **** *   Function prototype example:
+  99:Generated_Source\PSoC5/isr_TS.c **** *   CY_ISR_PROTO(MyISR);
+ 100:Generated_Source\PSoC5/isr_TS.c **** *
+ 101:Generated_Source\PSoC5/isr_TS.c **** * Parameters:  
+ 102:Generated_Source\PSoC5/isr_TS.c **** *   address: Address of the ISR to set in the interrupt vector table.
+ 103:Generated_Source\PSoC5/isr_TS.c **** *
+ 104:Generated_Source\PSoC5/isr_TS.c **** * Return:
+ 105:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 106:Generated_Source\PSoC5/isr_TS.c **** *
+ 107:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+ 108:Generated_Source\PSoC5/isr_TS.c **** void isr_TS_StartEx(cyisraddress address)
+ 109:Generated_Source\PSoC5/isr_TS.c **** {
+ 110:Generated_Source\PSoC5/isr_TS.c ****     /* For all we know the interrupt is active. */
+ 111:Generated_Source\PSoC5/isr_TS.c ****     isr_TS_Disable();
+ 112:Generated_Source\PSoC5/isr_TS.c **** 
+ 113:Generated_Source\PSoC5/isr_TS.c ****     /* Set the ISR to point to the isr_TS Interrupt. */
+ 114:Generated_Source\PSoC5/isr_TS.c ****     isr_TS_SetVector(address);
+ 115:Generated_Source\PSoC5/isr_TS.c **** 
+ 116:Generated_Source\PSoC5/isr_TS.c ****     /* Set the priority. */
+ 117:Generated_Source\PSoC5/isr_TS.c ****     isr_TS_SetPriority((uint8)isr_TS_INTC_PRIOR_NUMBER);
+ 118:Generated_Source\PSoC5/isr_TS.c **** 
+ 119:Generated_Source\PSoC5/isr_TS.c ****     /* Enable it. */
+ 120:Generated_Source\PSoC5/isr_TS.c ****     isr_TS_Enable();
+ 121:Generated_Source\PSoC5/isr_TS.c **** }
+ 122:Generated_Source\PSoC5/isr_TS.c **** 
+ 123:Generated_Source\PSoC5/isr_TS.c **** 
+ 124:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+ 125:Generated_Source\PSoC5/isr_TS.c **** * Function Name: isr_TS_Stop
+ 126:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+ 127:Generated_Source\PSoC5/isr_TS.c **** *
+ 128:Generated_Source\PSoC5/isr_TS.c **** * Summary:
+ 129:Generated_Source\PSoC5/isr_TS.c **** *   Disables and removes the interrupt.
+ 130:Generated_Source\PSoC5/isr_TS.c **** *
+ 131:Generated_Source\PSoC5/isr_TS.c **** * Parameters:  
+ 132:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 133:Generated_Source\PSoC5/isr_TS.c **** *
+ 134:Generated_Source\PSoC5/isr_TS.c **** * Return:
+ 135:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 136:Generated_Source\PSoC5/isr_TS.c **** *
+ 137:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+ 138:Generated_Source\PSoC5/isr_TS.c **** void isr_TS_Stop(void)
+ 139:Generated_Source\PSoC5/isr_TS.c **** {
+ 140:Generated_Source\PSoC5/isr_TS.c ****     /* Disable this interrupt. */
+ 141:Generated_Source\PSoC5/isr_TS.c ****     isr_TS_Disable();
+ 142:Generated_Source\PSoC5/isr_TS.c **** 
+ 143:Generated_Source\PSoC5/isr_TS.c ****     /* Set the ISR to point to the passive one. */
+ 144:Generated_Source\PSoC5/isr_TS.c ****     isr_TS_SetVector(&IntDefaultHandler);
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 4
+
+
+ 145:Generated_Source\PSoC5/isr_TS.c **** }
+ 146:Generated_Source\PSoC5/isr_TS.c **** 
+ 147:Generated_Source\PSoC5/isr_TS.c **** 
+ 148:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+ 149:Generated_Source\PSoC5/isr_TS.c **** * Function Name: isr_TS_Interrupt
+ 150:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+ 151:Generated_Source\PSoC5/isr_TS.c **** *
+ 152:Generated_Source\PSoC5/isr_TS.c **** * Summary:
+ 153:Generated_Source\PSoC5/isr_TS.c **** *   The default Interrupt Service Routine for isr_TS.
+ 154:Generated_Source\PSoC5/isr_TS.c **** *
+ 155:Generated_Source\PSoC5/isr_TS.c **** *   Add custom code between the coments to keep the next version of this file
+ 156:Generated_Source\PSoC5/isr_TS.c **** *   from over writting your code.
+ 157:Generated_Source\PSoC5/isr_TS.c **** *
+ 158:Generated_Source\PSoC5/isr_TS.c **** * Parameters:  
+ 159:Generated_Source\PSoC5/isr_TS.c **** *
+ 160:Generated_Source\PSoC5/isr_TS.c **** * Return:
+ 161:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 162:Generated_Source\PSoC5/isr_TS.c **** *
+ 163:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+ 164:Generated_Source\PSoC5/isr_TS.c **** CY_ISR(isr_TS_Interrupt)
+ 165:Generated_Source\PSoC5/isr_TS.c **** {
+  28              		.loc 1 165 0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		@ link register save eliminated.
+ 166:Generated_Source\PSoC5/isr_TS.c ****     #ifdef isr_TS_INTERRUPT_INTERRUPT_CALLBACK
+ 167:Generated_Source\PSoC5/isr_TS.c ****         isr_TS_Interrupt_InterruptCallback();
+ 168:Generated_Source\PSoC5/isr_TS.c ****     #endif /* isr_TS_INTERRUPT_INTERRUPT_CALLBACK */ 
+ 169:Generated_Source\PSoC5/isr_TS.c **** 
+ 170:Generated_Source\PSoC5/isr_TS.c ****     /*  Place your Interrupt code here. */
+ 171:Generated_Source\PSoC5/isr_TS.c ****     /* `#START isr_TS_Interrupt` */
+ 172:Generated_Source\PSoC5/isr_TS.c ****     flag_ts = 1;
+  33              		.loc 1 172 0
+  34 0000 0122     		movs	r2, #1
+  35 0002 034B     		ldr	r3, .L2
+  36 0004 1A70     		strb	r2, [r3]
+ 173:Generated_Source\PSoC5/isr_TS.c ****     ticks++;
+  37              		.loc 1 173 0
+  38 0006 034A     		ldr	r2, .L2+4
+  39 0008 1388     		ldrh	r3, [r2]
+  40 000a 0133     		adds	r3, r3, #1
+  41 000c 1380     		strh	r3, [r2]	@ movhi
+  42 000e 7047     		bx	lr
+  43              	.L3:
+  44              		.align	2
+  45              	.L2:
+  46 0010 00000000 		.word	flag_ts
+  47 0014 00000000 		.word	ticks
+  48              		.cfi_endproc
+  49              	.LFE3:
+  50              		.size	isr_TS_Interrupt, .-isr_TS_Interrupt
+  51              		.section	.text.isr_TS_SetVector,"ax",%progbits
+  52              		.align	2
+  53              		.global	isr_TS_SetVector
+  54              		.thumb
+  55              		.thumb_func
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 5
+
+
+  56              		.type	isr_TS_SetVector, %function
+  57              	isr_TS_SetVector:
+  58              	.LFB4:
+ 174:Generated_Source\PSoC5/isr_TS.c ****     /* `#END` */
+ 175:Generated_Source\PSoC5/isr_TS.c **** }
+ 176:Generated_Source\PSoC5/isr_TS.c **** 
+ 177:Generated_Source\PSoC5/isr_TS.c **** 
+ 178:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+ 179:Generated_Source\PSoC5/isr_TS.c **** * Function Name: isr_TS_SetVector
+ 180:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+ 181:Generated_Source\PSoC5/isr_TS.c **** *
+ 182:Generated_Source\PSoC5/isr_TS.c **** * Summary:
+ 183:Generated_Source\PSoC5/isr_TS.c **** *   Change the ISR vector for the Interrupt. Note calling isr_TS_Start
+ 184:Generated_Source\PSoC5/isr_TS.c **** *   will override any effect this method would have had. To set the vector 
+ 185:Generated_Source\PSoC5/isr_TS.c **** *   before the component has been started use isr_TS_StartEx instead.
+ 186:Generated_Source\PSoC5/isr_TS.c **** * 
+ 187:Generated_Source\PSoC5/isr_TS.c **** *   When defining ISR functions, the CY_ISR and CY_ISR_PROTO macros should be 
+ 188:Generated_Source\PSoC5/isr_TS.c **** *   used to provide consistent definition across compilers:
+ 189:Generated_Source\PSoC5/isr_TS.c **** *
+ 190:Generated_Source\PSoC5/isr_TS.c **** *   Function definition example:
+ 191:Generated_Source\PSoC5/isr_TS.c **** *   CY_ISR(MyISR)
+ 192:Generated_Source\PSoC5/isr_TS.c **** *   {
+ 193:Generated_Source\PSoC5/isr_TS.c **** *   }
+ 194:Generated_Source\PSoC5/isr_TS.c **** *
+ 195:Generated_Source\PSoC5/isr_TS.c **** *   Function prototype example:
+ 196:Generated_Source\PSoC5/isr_TS.c **** *     CY_ISR_PROTO(MyISR);
+ 197:Generated_Source\PSoC5/isr_TS.c **** *
+ 198:Generated_Source\PSoC5/isr_TS.c **** * Parameters:
+ 199:Generated_Source\PSoC5/isr_TS.c **** *   address: Address of the ISR to set in the interrupt vector table.
+ 200:Generated_Source\PSoC5/isr_TS.c **** *
+ 201:Generated_Source\PSoC5/isr_TS.c **** * Return:
+ 202:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 203:Generated_Source\PSoC5/isr_TS.c **** *
+ 204:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+ 205:Generated_Source\PSoC5/isr_TS.c **** void isr_TS_SetVector(cyisraddress address)
+ 206:Generated_Source\PSoC5/isr_TS.c **** {
+  59              		.loc 1 206 0
+  60              		.cfi_startproc
+  61              		@ args = 0, pretend = 0, frame = 0
+  62              		@ frame_needed = 0, uses_anonymous_args = 0
+  63              		@ link register save eliminated.
+  64              	.LVL0:
+ 207:Generated_Source\PSoC5/isr_TS.c ****     cyisraddress * ramVectorTable;
+ 208:Generated_Source\PSoC5/isr_TS.c **** 
+ 209:Generated_Source\PSoC5/isr_TS.c ****     ramVectorTable = (cyisraddress *) *CYINT_VECT_TABLE;
+  65              		.loc 1 209 0
+  66 0000 014B     		ldr	r3, .L5
+  67 0002 1B68     		ldr	r3, [r3]
+  68              	.LVL1:
+ 210:Generated_Source\PSoC5/isr_TS.c **** 
+ 211:Generated_Source\PSoC5/isr_TS.c ****     ramVectorTable[CYINT_IRQ_BASE + (uint32)isr_TS__INTC_NUMBER] = address;
+  69              		.loc 1 211 0
+  70 0004 9864     		str	r0, [r3, #72]
+  71 0006 7047     		bx	lr
+  72              	.L6:
+  73              		.align	2
+  74              	.L5:
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 6
+
+
+  75 0008 08ED00E0 		.word	-536810232
+  76              		.cfi_endproc
+  77              	.LFE4:
+  78              		.size	isr_TS_SetVector, .-isr_TS_SetVector
+  79              		.section	.text.isr_TS_GetVector,"ax",%progbits
+  80              		.align	2
+  81              		.global	isr_TS_GetVector
+  82              		.thumb
+  83              		.thumb_func
+  84              		.type	isr_TS_GetVector, %function
+  85              	isr_TS_GetVector:
+  86              	.LFB5:
+ 212:Generated_Source\PSoC5/isr_TS.c **** }
+ 213:Generated_Source\PSoC5/isr_TS.c **** 
+ 214:Generated_Source\PSoC5/isr_TS.c **** 
+ 215:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+ 216:Generated_Source\PSoC5/isr_TS.c **** * Function Name: isr_TS_GetVector
+ 217:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+ 218:Generated_Source\PSoC5/isr_TS.c **** *
+ 219:Generated_Source\PSoC5/isr_TS.c **** * Summary:
+ 220:Generated_Source\PSoC5/isr_TS.c **** *   Gets the "address" of the current ISR vector for the Interrupt.
+ 221:Generated_Source\PSoC5/isr_TS.c **** *
+ 222:Generated_Source\PSoC5/isr_TS.c **** * Parameters:
+ 223:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 224:Generated_Source\PSoC5/isr_TS.c **** *
+ 225:Generated_Source\PSoC5/isr_TS.c **** * Return:
+ 226:Generated_Source\PSoC5/isr_TS.c **** *   Address of the ISR in the interrupt vector table.
+ 227:Generated_Source\PSoC5/isr_TS.c **** *
+ 228:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+ 229:Generated_Source\PSoC5/isr_TS.c **** cyisraddress isr_TS_GetVector(void)
+ 230:Generated_Source\PSoC5/isr_TS.c **** {
+  87              		.loc 1 230 0
+  88              		.cfi_startproc
+  89              		@ args = 0, pretend = 0, frame = 0
+  90              		@ frame_needed = 0, uses_anonymous_args = 0
+  91              		@ link register save eliminated.
+ 231:Generated_Source\PSoC5/isr_TS.c ****     cyisraddress * ramVectorTable;
+ 232:Generated_Source\PSoC5/isr_TS.c **** 
+ 233:Generated_Source\PSoC5/isr_TS.c ****     ramVectorTable = (cyisraddress *) *CYINT_VECT_TABLE;
+  92              		.loc 1 233 0
+  93 0000 014B     		ldr	r3, .L8
+  94 0002 1B68     		ldr	r3, [r3]
+  95              	.LVL2:
+ 234:Generated_Source\PSoC5/isr_TS.c **** 
+ 235:Generated_Source\PSoC5/isr_TS.c ****     return ramVectorTable[CYINT_IRQ_BASE + (uint32)isr_TS__INTC_NUMBER];
+ 236:Generated_Source\PSoC5/isr_TS.c **** }
+  96              		.loc 1 236 0
+  97 0004 986C     		ldr	r0, [r3, #72]
+  98 0006 7047     		bx	lr
+  99              	.L9:
+ 100              		.align	2
+ 101              	.L8:
+ 102 0008 08ED00E0 		.word	-536810232
+ 103              		.cfi_endproc
+ 104              	.LFE5:
+ 105              		.size	isr_TS_GetVector, .-isr_TS_GetVector
+ 106              		.section	.text.isr_TS_SetPriority,"ax",%progbits
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 7
+
+
+ 107              		.align	2
+ 108              		.global	isr_TS_SetPriority
+ 109              		.thumb
+ 110              		.thumb_func
+ 111              		.type	isr_TS_SetPriority, %function
+ 112              	isr_TS_SetPriority:
+ 113              	.LFB6:
+ 237:Generated_Source\PSoC5/isr_TS.c **** 
+ 238:Generated_Source\PSoC5/isr_TS.c **** 
+ 239:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+ 240:Generated_Source\PSoC5/isr_TS.c **** * Function Name: isr_TS_SetPriority
+ 241:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+ 242:Generated_Source\PSoC5/isr_TS.c **** *
+ 243:Generated_Source\PSoC5/isr_TS.c **** * Summary:
+ 244:Generated_Source\PSoC5/isr_TS.c **** *   Sets the Priority of the Interrupt. 
+ 245:Generated_Source\PSoC5/isr_TS.c **** *
+ 246:Generated_Source\PSoC5/isr_TS.c **** *   Note calling isr_TS_Start or isr_TS_StartEx will 
+ 247:Generated_Source\PSoC5/isr_TS.c **** *   override any effect this API would have had. This API should only be called
+ 248:Generated_Source\PSoC5/isr_TS.c **** *   after isr_TS_Start or isr_TS_StartEx has been called. 
+ 249:Generated_Source\PSoC5/isr_TS.c **** *   To set the initial priority for the component, use the Design-Wide Resources
+ 250:Generated_Source\PSoC5/isr_TS.c **** *   Interrupt Editor.
+ 251:Generated_Source\PSoC5/isr_TS.c **** *
+ 252:Generated_Source\PSoC5/isr_TS.c **** *   Note This API has no effect on Non-maskable interrupt NMI).
+ 253:Generated_Source\PSoC5/isr_TS.c **** *
+ 254:Generated_Source\PSoC5/isr_TS.c **** * Parameters:
+ 255:Generated_Source\PSoC5/isr_TS.c **** *   priority: Priority of the interrupt, 0 being the highest priority
+ 256:Generated_Source\PSoC5/isr_TS.c **** *             PSoC 3 and PSoC 5LP: Priority is from 0 to 7.
+ 257:Generated_Source\PSoC5/isr_TS.c **** *             PSoC 4: Priority is from 0 to 3.
+ 258:Generated_Source\PSoC5/isr_TS.c **** *
+ 259:Generated_Source\PSoC5/isr_TS.c **** * Return:
+ 260:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 261:Generated_Source\PSoC5/isr_TS.c **** *
+ 262:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+ 263:Generated_Source\PSoC5/isr_TS.c **** void isr_TS_SetPriority(uint8 priority)
+ 264:Generated_Source\PSoC5/isr_TS.c **** {
+ 114              		.loc 1 264 0
+ 115              		.cfi_startproc
+ 116              		@ args = 0, pretend = 0, frame = 0
+ 117              		@ frame_needed = 0, uses_anonymous_args = 0
+ 118              		@ link register save eliminated.
+ 119              	.LVL3:
+ 265:Generated_Source\PSoC5/isr_TS.c ****     *isr_TS_INTC_PRIOR = priority << 5;
+ 120              		.loc 1 265 0
+ 121 0000 4001     		lsls	r0, r0, #5
+ 122              	.LVL4:
+ 123 0002 C0B2     		uxtb	r0, r0
+ 124 0004 014B     		ldr	r3, .L11
+ 125 0006 1870     		strb	r0, [r3]
+ 126 0008 7047     		bx	lr
+ 127              	.L12:
+ 128 000a 00BF     		.align	2
+ 129              	.L11:
+ 130 000c 02E400E0 		.word	-536812542
+ 131              		.cfi_endproc
+ 132              	.LFE6:
+ 133              		.size	isr_TS_SetPriority, .-isr_TS_SetPriority
+ 134              		.section	.text.isr_TS_GetPriority,"ax",%progbits
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 8
+
+
+ 135              		.align	2
+ 136              		.global	isr_TS_GetPriority
+ 137              		.thumb
+ 138              		.thumb_func
+ 139              		.type	isr_TS_GetPriority, %function
+ 140              	isr_TS_GetPriority:
+ 141              	.LFB7:
+ 266:Generated_Source\PSoC5/isr_TS.c **** }
+ 267:Generated_Source\PSoC5/isr_TS.c **** 
+ 268:Generated_Source\PSoC5/isr_TS.c **** 
+ 269:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+ 270:Generated_Source\PSoC5/isr_TS.c **** * Function Name: isr_TS_GetPriority
+ 271:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+ 272:Generated_Source\PSoC5/isr_TS.c **** *
+ 273:Generated_Source\PSoC5/isr_TS.c **** * Summary:
+ 274:Generated_Source\PSoC5/isr_TS.c **** *   Gets the Priority of the Interrupt.
+ 275:Generated_Source\PSoC5/isr_TS.c **** *
+ 276:Generated_Source\PSoC5/isr_TS.c **** * Parameters:
+ 277:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 278:Generated_Source\PSoC5/isr_TS.c **** *
+ 279:Generated_Source\PSoC5/isr_TS.c **** * Return:
+ 280:Generated_Source\PSoC5/isr_TS.c **** *   Priority of the interrupt, 0 being the highest priority
+ 281:Generated_Source\PSoC5/isr_TS.c **** *    PSoC 3 and PSoC 5LP: Priority is from 0 to 7.
+ 282:Generated_Source\PSoC5/isr_TS.c **** *    PSoC 4: Priority is from 0 to 3.
+ 283:Generated_Source\PSoC5/isr_TS.c **** *
+ 284:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+ 285:Generated_Source\PSoC5/isr_TS.c **** uint8 isr_TS_GetPriority(void)
+ 286:Generated_Source\PSoC5/isr_TS.c **** {
+ 142              		.loc 1 286 0
+ 143              		.cfi_startproc
+ 144              		@ args = 0, pretend = 0, frame = 0
+ 145              		@ frame_needed = 0, uses_anonymous_args = 0
+ 146              		@ link register save eliminated.
+ 287:Generated_Source\PSoC5/isr_TS.c ****     uint8 priority;
+ 288:Generated_Source\PSoC5/isr_TS.c **** 
+ 289:Generated_Source\PSoC5/isr_TS.c **** 
+ 290:Generated_Source\PSoC5/isr_TS.c ****     priority = *isr_TS_INTC_PRIOR >> 5;
+ 147              		.loc 1 290 0
+ 148 0000 014B     		ldr	r3, .L14
+ 149 0002 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 150              	.LVL5:
+ 291:Generated_Source\PSoC5/isr_TS.c **** 
+ 292:Generated_Source\PSoC5/isr_TS.c ****     return priority;
+ 293:Generated_Source\PSoC5/isr_TS.c **** }
+ 151              		.loc 1 293 0
+ 152 0004 4009     		lsrs	r0, r0, #5
+ 153              	.LVL6:
+ 154 0006 7047     		bx	lr
+ 155              	.L15:
+ 156              		.align	2
+ 157              	.L14:
+ 158 0008 02E400E0 		.word	-536812542
+ 159              		.cfi_endproc
+ 160              	.LFE7:
+ 161              		.size	isr_TS_GetPriority, .-isr_TS_GetPriority
+ 162              		.section	.text.isr_TS_Enable,"ax",%progbits
+ 163              		.align	2
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 9
+
+
+ 164              		.global	isr_TS_Enable
+ 165              		.thumb
+ 166              		.thumb_func
+ 167              		.type	isr_TS_Enable, %function
+ 168              	isr_TS_Enable:
+ 169              	.LFB8:
+ 294:Generated_Source\PSoC5/isr_TS.c **** 
+ 295:Generated_Source\PSoC5/isr_TS.c **** 
+ 296:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+ 297:Generated_Source\PSoC5/isr_TS.c **** * Function Name: isr_TS_Enable
+ 298:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+ 299:Generated_Source\PSoC5/isr_TS.c **** *
+ 300:Generated_Source\PSoC5/isr_TS.c **** * Summary:
+ 301:Generated_Source\PSoC5/isr_TS.c **** *   Enables the interrupt to the interrupt controller. Do not call this function
+ 302:Generated_Source\PSoC5/isr_TS.c **** *   unless ISR_Start() has been called or the functionality of the ISR_Start() 
+ 303:Generated_Source\PSoC5/isr_TS.c **** *   function, which sets the vector and the priority, has been called.
+ 304:Generated_Source\PSoC5/isr_TS.c **** *
+ 305:Generated_Source\PSoC5/isr_TS.c **** * Parameters:
+ 306:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 307:Generated_Source\PSoC5/isr_TS.c **** *
+ 308:Generated_Source\PSoC5/isr_TS.c **** * Return:
+ 309:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 310:Generated_Source\PSoC5/isr_TS.c **** *
+ 311:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+ 312:Generated_Source\PSoC5/isr_TS.c **** void isr_TS_Enable(void)
+ 313:Generated_Source\PSoC5/isr_TS.c **** {
+ 170              		.loc 1 313 0
+ 171              		.cfi_startproc
+ 172              		@ args = 0, pretend = 0, frame = 0
+ 173              		@ frame_needed = 0, uses_anonymous_args = 0
+ 174              		@ link register save eliminated.
+ 314:Generated_Source\PSoC5/isr_TS.c ****     /* Enable the general interrupt. */
+ 315:Generated_Source\PSoC5/isr_TS.c ****     *isr_TS_INTC_SET_EN = isr_TS__INTC_MASK;
+ 175              		.loc 1 315 0
+ 176 0000 0422     		movs	r2, #4
+ 177 0002 014B     		ldr	r3, .L17
+ 178 0004 1A60     		str	r2, [r3]
+ 179 0006 7047     		bx	lr
+ 180              	.L18:
+ 181              		.align	2
+ 182              	.L17:
+ 183 0008 00E100E0 		.word	-536813312
+ 184              		.cfi_endproc
+ 185              	.LFE8:
+ 186              		.size	isr_TS_Enable, .-isr_TS_Enable
+ 187              		.section	.text.isr_TS_GetState,"ax",%progbits
+ 188              		.align	2
+ 189              		.global	isr_TS_GetState
+ 190              		.thumb
+ 191              		.thumb_func
+ 192              		.type	isr_TS_GetState, %function
+ 193              	isr_TS_GetState:
+ 194              	.LFB9:
+ 316:Generated_Source\PSoC5/isr_TS.c **** }
+ 317:Generated_Source\PSoC5/isr_TS.c **** 
+ 318:Generated_Source\PSoC5/isr_TS.c **** 
+ 319:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 10
+
+
+ 320:Generated_Source\PSoC5/isr_TS.c **** * Function Name: isr_TS_GetState
+ 321:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+ 322:Generated_Source\PSoC5/isr_TS.c **** *
+ 323:Generated_Source\PSoC5/isr_TS.c **** * Summary:
+ 324:Generated_Source\PSoC5/isr_TS.c **** *   Gets the state (enabled, disabled) of the Interrupt.
+ 325:Generated_Source\PSoC5/isr_TS.c **** *
+ 326:Generated_Source\PSoC5/isr_TS.c **** * Parameters:
+ 327:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 328:Generated_Source\PSoC5/isr_TS.c **** *
+ 329:Generated_Source\PSoC5/isr_TS.c **** * Return:
+ 330:Generated_Source\PSoC5/isr_TS.c **** *   1 if enabled, 0 if disabled.
+ 331:Generated_Source\PSoC5/isr_TS.c **** *
+ 332:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+ 333:Generated_Source\PSoC5/isr_TS.c **** uint8 isr_TS_GetState(void)
+ 334:Generated_Source\PSoC5/isr_TS.c **** {
+ 195              		.loc 1 334 0
+ 196              		.cfi_startproc
+ 197              		@ args = 0, pretend = 0, frame = 0
+ 198              		@ frame_needed = 0, uses_anonymous_args = 0
+ 199              		@ link register save eliminated.
+ 335:Generated_Source\PSoC5/isr_TS.c ****     /* Get the state of the general interrupt. */
+ 336:Generated_Source\PSoC5/isr_TS.c ****     return ((*isr_TS_INTC_SET_EN & (uint32)isr_TS__INTC_MASK) != 0u) ? 1u:0u;
+ 200              		.loc 1 336 0
+ 201 0000 044B     		ldr	r3, .L22
+ 202 0002 1B68     		ldr	r3, [r3]
+ 203 0004 13F0040F 		tst	r3, #4
+ 204 0008 01D0     		beq	.L21
+ 205 000a 0120     		movs	r0, #1
+ 206 000c 7047     		bx	lr
+ 207              	.L21:
+ 208 000e 0020     		movs	r0, #0
+ 337:Generated_Source\PSoC5/isr_TS.c **** }
+ 209              		.loc 1 337 0
+ 210 0010 7047     		bx	lr
+ 211              	.L23:
+ 212 0012 00BF     		.align	2
+ 213              	.L22:
+ 214 0014 00E100E0 		.word	-536813312
+ 215              		.cfi_endproc
+ 216              	.LFE9:
+ 217              		.size	isr_TS_GetState, .-isr_TS_GetState
+ 218              		.section	.text.isr_TS_Disable,"ax",%progbits
+ 219              		.align	2
+ 220              		.global	isr_TS_Disable
+ 221              		.thumb
+ 222              		.thumb_func
+ 223              		.type	isr_TS_Disable, %function
+ 224              	isr_TS_Disable:
+ 225              	.LFB10:
+ 338:Generated_Source\PSoC5/isr_TS.c **** 
+ 339:Generated_Source\PSoC5/isr_TS.c **** 
+ 340:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+ 341:Generated_Source\PSoC5/isr_TS.c **** * Function Name: isr_TS_Disable
+ 342:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+ 343:Generated_Source\PSoC5/isr_TS.c **** *
+ 344:Generated_Source\PSoC5/isr_TS.c **** * Summary:
+ 345:Generated_Source\PSoC5/isr_TS.c **** *   Disables the Interrupt in the interrupt controller.
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 11
+
+
+ 346:Generated_Source\PSoC5/isr_TS.c **** *
+ 347:Generated_Source\PSoC5/isr_TS.c **** * Parameters:
+ 348:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 349:Generated_Source\PSoC5/isr_TS.c **** *
+ 350:Generated_Source\PSoC5/isr_TS.c **** * Return:
+ 351:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 352:Generated_Source\PSoC5/isr_TS.c **** *
+ 353:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+ 354:Generated_Source\PSoC5/isr_TS.c **** void isr_TS_Disable(void)
+ 355:Generated_Source\PSoC5/isr_TS.c **** {
+ 226              		.loc 1 355 0
+ 227              		.cfi_startproc
+ 228              		@ args = 0, pretend = 0, frame = 0
+ 229              		@ frame_needed = 0, uses_anonymous_args = 0
+ 230              		@ link register save eliminated.
+ 356:Generated_Source\PSoC5/isr_TS.c ****     /* Disable the general interrupt. */
+ 357:Generated_Source\PSoC5/isr_TS.c ****     *isr_TS_INTC_CLR_EN = isr_TS__INTC_MASK;
+ 231              		.loc 1 357 0
+ 232 0000 0422     		movs	r2, #4
+ 233 0002 014B     		ldr	r3, .L25
+ 234 0004 1A60     		str	r2, [r3]
+ 235 0006 7047     		bx	lr
+ 236              	.L26:
+ 237              		.align	2
+ 238              	.L25:
+ 239 0008 80E100E0 		.word	-536813184
+ 240              		.cfi_endproc
+ 241              	.LFE10:
+ 242              		.size	isr_TS_Disable, .-isr_TS_Disable
+ 243              		.section	.text.isr_TS_Start,"ax",%progbits
+ 244              		.align	2
+ 245              		.global	isr_TS_Start
+ 246              		.thumb
+ 247              		.thumb_func
+ 248              		.type	isr_TS_Start, %function
+ 249              	isr_TS_Start:
+ 250              	.LFB0:
+  66:Generated_Source\PSoC5/isr_TS.c ****     /* For all we know the interrupt is active. */
+ 251              		.loc 1 66 0
+ 252              		.cfi_startproc
+ 253              		@ args = 0, pretend = 0, frame = 0
+ 254              		@ frame_needed = 0, uses_anonymous_args = 0
+ 255 0000 08B5     		push	{r3, lr}
+ 256              		.cfi_def_cfa_offset 8
+ 257              		.cfi_offset 3, -8
+ 258              		.cfi_offset 14, -4
+  68:Generated_Source\PSoC5/isr_TS.c **** 
+ 259              		.loc 1 68 0
+ 260 0002 FFF7FEFF 		bl	isr_TS_Disable
+ 261              	.LVL7:
+  71:Generated_Source\PSoC5/isr_TS.c **** 
+ 262              		.loc 1 71 0
+ 263 0006 0448     		ldr	r0, .L29
+ 264 0008 FFF7FEFF 		bl	isr_TS_SetVector
+ 265              	.LVL8:
+  74:Generated_Source\PSoC5/isr_TS.c **** 
+ 266              		.loc 1 74 0
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 12
+
+
+ 267 000c 0720     		movs	r0, #7
+ 268 000e FFF7FEFF 		bl	isr_TS_SetPriority
+ 269              	.LVL9:
+  77:Generated_Source\PSoC5/isr_TS.c **** }
+ 270              		.loc 1 77 0
+ 271 0012 FFF7FEFF 		bl	isr_TS_Enable
+ 272              	.LVL10:
+ 273 0016 08BD     		pop	{r3, pc}
+ 274              	.L30:
+ 275              		.align	2
+ 276              	.L29:
+ 277 0018 00000000 		.word	isr_TS_Interrupt
+ 278              		.cfi_endproc
+ 279              	.LFE0:
+ 280              		.size	isr_TS_Start, .-isr_TS_Start
+ 281              		.section	.text.isr_TS_StartEx,"ax",%progbits
+ 282              		.align	2
+ 283              		.global	isr_TS_StartEx
+ 284              		.thumb
+ 285              		.thumb_func
+ 286              		.type	isr_TS_StartEx, %function
+ 287              	isr_TS_StartEx:
+ 288              	.LFB1:
+ 109:Generated_Source\PSoC5/isr_TS.c ****     /* For all we know the interrupt is active. */
+ 289              		.loc 1 109 0
+ 290              		.cfi_startproc
+ 291              		@ args = 0, pretend = 0, frame = 0
+ 292              		@ frame_needed = 0, uses_anonymous_args = 0
+ 293              	.LVL11:
+ 294 0000 10B5     		push	{r4, lr}
+ 295              		.cfi_def_cfa_offset 8
+ 296              		.cfi_offset 4, -8
+ 297              		.cfi_offset 14, -4
+ 298 0002 0446     		mov	r4, r0
+ 111:Generated_Source\PSoC5/isr_TS.c **** 
+ 299              		.loc 1 111 0
+ 300 0004 FFF7FEFF 		bl	isr_TS_Disable
+ 301              	.LVL12:
+ 114:Generated_Source\PSoC5/isr_TS.c **** 
+ 302              		.loc 1 114 0
+ 303 0008 2046     		mov	r0, r4
+ 304 000a FFF7FEFF 		bl	isr_TS_SetVector
+ 305              	.LVL13:
+ 117:Generated_Source\PSoC5/isr_TS.c **** 
+ 306              		.loc 1 117 0
+ 307 000e 0720     		movs	r0, #7
+ 308 0010 FFF7FEFF 		bl	isr_TS_SetPriority
+ 309              	.LVL14:
+ 120:Generated_Source\PSoC5/isr_TS.c **** }
+ 310              		.loc 1 120 0
+ 311 0014 FFF7FEFF 		bl	isr_TS_Enable
+ 312              	.LVL15:
+ 313 0018 10BD     		pop	{r4, pc}
+ 314              		.cfi_endproc
+ 315              	.LFE1:
+ 316              		.size	isr_TS_StartEx, .-isr_TS_StartEx
+ 317 001a 00BF     		.section	.text.isr_TS_Stop,"ax",%progbits
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 13
+
+
+ 318              		.align	2
+ 319              		.global	isr_TS_Stop
+ 320              		.thumb
+ 321              		.thumb_func
+ 322              		.type	isr_TS_Stop, %function
+ 323              	isr_TS_Stop:
+ 324              	.LFB2:
+ 139:Generated_Source\PSoC5/isr_TS.c ****     /* Disable this interrupt. */
+ 325              		.loc 1 139 0
+ 326              		.cfi_startproc
+ 327              		@ args = 0, pretend = 0, frame = 0
+ 328              		@ frame_needed = 0, uses_anonymous_args = 0
+ 329 0000 08B5     		push	{r3, lr}
+ 330              		.cfi_def_cfa_offset 8
+ 331              		.cfi_offset 3, -8
+ 332              		.cfi_offset 14, -4
+ 141:Generated_Source\PSoC5/isr_TS.c **** 
+ 333              		.loc 1 141 0
+ 334 0002 FFF7FEFF 		bl	isr_TS_Disable
+ 335              	.LVL16:
+ 144:Generated_Source\PSoC5/isr_TS.c **** }
+ 336              		.loc 1 144 0
+ 337 0006 0248     		ldr	r0, .L35
+ 338 0008 FFF7FEFF 		bl	isr_TS_SetVector
+ 339              	.LVL17:
+ 340 000c 08BD     		pop	{r3, pc}
+ 341              	.L36:
+ 342 000e 00BF     		.align	2
+ 343              	.L35:
+ 344 0010 00000000 		.word	IntDefaultHandler
+ 345              		.cfi_endproc
+ 346              	.LFE2:
+ 347              		.size	isr_TS_Stop, .-isr_TS_Stop
+ 348              		.section	.text.isr_TS_SetPending,"ax",%progbits
+ 349              		.align	2
+ 350              		.global	isr_TS_SetPending
+ 351              		.thumb
+ 352              		.thumb_func
+ 353              		.type	isr_TS_SetPending, %function
+ 354              	isr_TS_SetPending:
+ 355              	.LFB11:
+ 358:Generated_Source\PSoC5/isr_TS.c **** }
+ 359:Generated_Source\PSoC5/isr_TS.c **** 
+ 360:Generated_Source\PSoC5/isr_TS.c **** 
+ 361:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+ 362:Generated_Source\PSoC5/isr_TS.c **** * Function Name: isr_TS_SetPending
+ 363:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+ 364:Generated_Source\PSoC5/isr_TS.c **** *
+ 365:Generated_Source\PSoC5/isr_TS.c **** * Summary:
+ 366:Generated_Source\PSoC5/isr_TS.c **** *   Causes the Interrupt to enter the pending state, a software method of
+ 367:Generated_Source\PSoC5/isr_TS.c **** *   generating the interrupt.
+ 368:Generated_Source\PSoC5/isr_TS.c **** *
+ 369:Generated_Source\PSoC5/isr_TS.c **** * Parameters:
+ 370:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 371:Generated_Source\PSoC5/isr_TS.c **** *
+ 372:Generated_Source\PSoC5/isr_TS.c **** * Return:
+ 373:Generated_Source\PSoC5/isr_TS.c **** *   None
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 14
+
+
+ 374:Generated_Source\PSoC5/isr_TS.c **** *
+ 375:Generated_Source\PSoC5/isr_TS.c **** * Side Effects:
+ 376:Generated_Source\PSoC5/isr_TS.c **** *   If interrupts are enabled and the interrupt is set up properly, the ISR is
+ 377:Generated_Source\PSoC5/isr_TS.c **** *   entered (depending on the priority of this interrupt and other pending 
+ 378:Generated_Source\PSoC5/isr_TS.c **** *   interrupts).
+ 379:Generated_Source\PSoC5/isr_TS.c **** *
+ 380:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+ 381:Generated_Source\PSoC5/isr_TS.c **** void isr_TS_SetPending(void)
+ 382:Generated_Source\PSoC5/isr_TS.c **** {
+ 356              		.loc 1 382 0
+ 357              		.cfi_startproc
+ 358              		@ args = 0, pretend = 0, frame = 0
+ 359              		@ frame_needed = 0, uses_anonymous_args = 0
+ 360              		@ link register save eliminated.
+ 383:Generated_Source\PSoC5/isr_TS.c ****     *isr_TS_INTC_SET_PD = isr_TS__INTC_MASK;
+ 361              		.loc 1 383 0
+ 362 0000 0422     		movs	r2, #4
+ 363 0002 014B     		ldr	r3, .L38
+ 364 0004 1A60     		str	r2, [r3]
+ 365 0006 7047     		bx	lr
+ 366              	.L39:
+ 367              		.align	2
+ 368              	.L38:
+ 369 0008 00E200E0 		.word	-536813056
+ 370              		.cfi_endproc
+ 371              	.LFE11:
+ 372              		.size	isr_TS_SetPending, .-isr_TS_SetPending
+ 373              		.section	.text.isr_TS_ClearPending,"ax",%progbits
+ 374              		.align	2
+ 375              		.global	isr_TS_ClearPending
+ 376              		.thumb
+ 377              		.thumb_func
+ 378              		.type	isr_TS_ClearPending, %function
+ 379              	isr_TS_ClearPending:
+ 380              	.LFB12:
+ 384:Generated_Source\PSoC5/isr_TS.c **** }
+ 385:Generated_Source\PSoC5/isr_TS.c **** 
+ 386:Generated_Source\PSoC5/isr_TS.c **** 
+ 387:Generated_Source\PSoC5/isr_TS.c **** /*******************************************************************************
+ 388:Generated_Source\PSoC5/isr_TS.c **** * Function Name: isr_TS_ClearPending
+ 389:Generated_Source\PSoC5/isr_TS.c **** ********************************************************************************
+ 390:Generated_Source\PSoC5/isr_TS.c **** *
+ 391:Generated_Source\PSoC5/isr_TS.c **** * Summary:
+ 392:Generated_Source\PSoC5/isr_TS.c **** *   Clears a pending interrupt in the interrupt controller.
+ 393:Generated_Source\PSoC5/isr_TS.c **** *
+ 394:Generated_Source\PSoC5/isr_TS.c **** *   Note Some interrupt sources are clear-on-read and require the block 
+ 395:Generated_Source\PSoC5/isr_TS.c **** *   interrupt/status register to be read/cleared with the appropriate block API 
+ 396:Generated_Source\PSoC5/isr_TS.c **** *   (GPIO, UART, and so on). Otherwise the ISR will continue to remain in 
+ 397:Generated_Source\PSoC5/isr_TS.c **** *   pending state even though the interrupt itself is cleared using this API.
+ 398:Generated_Source\PSoC5/isr_TS.c **** *
+ 399:Generated_Source\PSoC5/isr_TS.c **** * Parameters:
+ 400:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 401:Generated_Source\PSoC5/isr_TS.c **** *
+ 402:Generated_Source\PSoC5/isr_TS.c **** * Return:
+ 403:Generated_Source\PSoC5/isr_TS.c **** *   None
+ 404:Generated_Source\PSoC5/isr_TS.c **** *
+ 405:Generated_Source\PSoC5/isr_TS.c **** *******************************************************************************/
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 15
+
+
+ 406:Generated_Source\PSoC5/isr_TS.c **** void isr_TS_ClearPending(void)
+ 407:Generated_Source\PSoC5/isr_TS.c **** {
+ 381              		.loc 1 407 0
+ 382              		.cfi_startproc
+ 383              		@ args = 0, pretend = 0, frame = 0
+ 384              		@ frame_needed = 0, uses_anonymous_args = 0
+ 385              		@ link register save eliminated.
+ 408:Generated_Source\PSoC5/isr_TS.c ****     *isr_TS_INTC_CLR_PD = isr_TS__INTC_MASK;
+ 386              		.loc 1 408 0
+ 387 0000 0422     		movs	r2, #4
+ 388 0002 014B     		ldr	r3, .L41
+ 389 0004 1A60     		str	r2, [r3]
+ 390 0006 7047     		bx	lr
+ 391              	.L42:
+ 392              		.align	2
+ 393              	.L41:
+ 394 0008 80E200E0 		.word	-536812928
+ 395              		.cfi_endproc
+ 396              	.LFE12:
+ 397              		.size	isr_TS_ClearPending, .-isr_TS_ClearPending
+ 398              		.text
+ 399              	.Letext0:
+ 400              		.file 2 "Generated_Source\\PSoC5/cytypes.h"
+ 401              		.section	.debug_info,"",%progbits
+ 402              	.Ldebug_info0:
+ 403 0000 F0020000 		.4byte	0x2f0
+ 404 0004 0400     		.2byte	0x4
+ 405 0006 00000000 		.4byte	.Ldebug_abbrev0
+ 406 000a 04       		.byte	0x4
+ 407 000b 01       		.uleb128 0x1
+ 408 000c 8B000000 		.4byte	.LASF37
+ 409 0010 0C       		.byte	0xc
+ 410 0011 50000000 		.4byte	.LASF38
+ 411 0015 5E020000 		.4byte	.LASF39
+ 412 0019 00000000 		.4byte	.Ldebug_ranges0+0
+ 413 001d 00000000 		.4byte	0
+ 414 0021 00000000 		.4byte	.Ldebug_line0
+ 415 0025 02       		.uleb128 0x2
+ 416 0026 04       		.byte	0x4
+ 417 0027 05       		.byte	0x5
+ 418 0028 696E7400 		.ascii	"int\000"
+ 419 002c 03       		.uleb128 0x3
+ 420 002d 04       		.byte	0x4
+ 421 002e 07       		.byte	0x7
+ 422 002f A6010000 		.4byte	.LASF0
+ 423 0033 03       		.uleb128 0x3
+ 424 0034 08       		.byte	0x8
+ 425 0035 05       		.byte	0x5
+ 426 0036 05020000 		.4byte	.LASF1
+ 427 003a 03       		.uleb128 0x3
+ 428 003b 08       		.byte	0x8
+ 429 003c 04       		.byte	0x4
+ 430 003d BD020000 		.4byte	.LASF2
+ 431 0041 03       		.uleb128 0x3
+ 432 0042 01       		.byte	0x1
+ 433 0043 06       		.byte	0x6
+ 434 0044 C9020000 		.4byte	.LASF3
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 16
+
+
+ 435 0048 03       		.uleb128 0x3
+ 436 0049 01       		.byte	0x1
+ 437 004a 08       		.byte	0x8
+ 438 004b 7D000000 		.4byte	.LASF4
+ 439 004f 03       		.uleb128 0x3
+ 440 0050 02       		.byte	0x2
+ 441 0051 05       		.byte	0x5
+ 442 0052 27020000 		.4byte	.LASF5
+ 443 0056 03       		.uleb128 0x3
+ 444 0057 02       		.byte	0x2
+ 445 0058 07       		.byte	0x7
+ 446 0059 2F000000 		.4byte	.LASF6
+ 447 005d 03       		.uleb128 0x3
+ 448 005e 04       		.byte	0x4
+ 449 005f 05       		.byte	0x5
+ 450 0060 55020000 		.4byte	.LASF7
+ 451 0064 03       		.uleb128 0x3
+ 452 0065 04       		.byte	0x4
+ 453 0066 07       		.byte	0x7
+ 454 0067 3B010000 		.4byte	.LASF8
+ 455 006b 03       		.uleb128 0x3
+ 456 006c 08       		.byte	0x8
+ 457 006d 07       		.byte	0x7
+ 458 006e BB010000 		.4byte	.LASF9
+ 459 0072 03       		.uleb128 0x3
+ 460 0073 04       		.byte	0x4
+ 461 0074 07       		.byte	0x7
+ 462 0075 FC010000 		.4byte	.LASF10
+ 463 0079 03       		.uleb128 0x3
+ 464 007a 01       		.byte	0x1
+ 465 007b 08       		.byte	0x8
+ 466 007c 13020000 		.4byte	.LASF11
+ 467 0080 04       		.uleb128 0x4
+ 468 0081 04       		.byte	0x4
+ 469 0082 86000000 		.4byte	0x86
+ 470 0086 05       		.uleb128 0x5
+ 471 0087 06       		.uleb128 0x6
+ 472 0088 4D010000 		.4byte	.LASF12
+ 473 008c 02       		.byte	0x2
+ 474 008d E701     		.2byte	0x1e7
+ 475 008f 48000000 		.4byte	0x48
+ 476 0093 06       		.uleb128 0x6
+ 477 0094 89010000 		.4byte	.LASF13
+ 478 0098 02       		.byte	0x2
+ 479 0099 E801     		.2byte	0x1e8
+ 480 009b 56000000 		.4byte	0x56
+ 481 009f 06       		.uleb128 0x6
+ 482 00a0 9F010000 		.4byte	.LASF14
+ 483 00a4 02       		.byte	0x2
+ 484 00a5 E901     		.2byte	0x1e9
+ 485 00a7 64000000 		.4byte	0x64
+ 486 00ab 03       		.uleb128 0x3
+ 487 00ac 04       		.byte	0x4
+ 488 00ad 04       		.byte	0x4
+ 489 00ae 4A000000 		.4byte	.LASF15
+ 490 00b2 03       		.uleb128 0x3
+ 491 00b3 08       		.byte	0x8
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 17
+
+
+ 492 00b4 04       		.byte	0x4
+ 493 00b5 70010000 		.4byte	.LASF16
+ 494 00b9 06       		.uleb128 0x6
+ 495 00ba 25010000 		.4byte	.LASF17
+ 496 00be 02       		.byte	0x2
+ 497 00bf 9102     		.2byte	0x291
+ 498 00c1 C5000000 		.4byte	0xc5
+ 499 00c5 07       		.uleb128 0x7
+ 500 00c6 87000000 		.4byte	0x87
+ 501 00ca 06       		.uleb128 0x6
+ 502 00cb 00000000 		.4byte	.LASF18
+ 503 00cf 02       		.byte	0x2
+ 504 00d0 9302     		.2byte	0x293
+ 505 00d2 D6000000 		.4byte	0xd6
+ 506 00d6 07       		.uleb128 0x7
+ 507 00d7 9F000000 		.4byte	0x9f
+ 508 00db 06       		.uleb128 0x6
+ 509 00dc E0010000 		.4byte	.LASF19
+ 510 00e0 02       		.byte	0x2
+ 511 00e1 A302     		.2byte	0x2a3
+ 512 00e3 80000000 		.4byte	0x80
+ 513 00e7 08       		.uleb128 0x8
+ 514 00e8 2A010000 		.4byte	.LASF27
+ 515 00ec 01       		.byte	0x1
+ 516 00ed A4       		.byte	0xa4
+ 517 00ee 00000000 		.4byte	.LFB3
+ 518 00f2 18000000 		.4byte	.LFE3-.LFB3
+ 519 00f6 01       		.uleb128 0x1
+ 520 00f7 9C       		.byte	0x9c
+ 521 00f8 09       		.uleb128 0x9
+ 522 00f9 D5020000 		.4byte	.LASF21
+ 523 00fd 01       		.byte	0x1
+ 524 00fe CD       		.byte	0xcd
+ 525 00ff 00000000 		.4byte	.LFB4
+ 526 0103 0C000000 		.4byte	.LFE4-.LFB4
+ 527 0107 01       		.uleb128 0x1
+ 528 0108 9C       		.byte	0x9c
+ 529 0109 28010000 		.4byte	0x128
+ 530 010d 0A       		.uleb128 0xa
+ 531 010e B3010000 		.4byte	.LASF23
+ 532 0112 01       		.byte	0x1
+ 533 0113 CD       		.byte	0xcd
+ 534 0114 DB000000 		.4byte	0xdb
+ 535 0118 01       		.uleb128 0x1
+ 536 0119 50       		.byte	0x50
+ 537 011a 0B       		.uleb128 0xb
+ 538 011b 18020000 		.4byte	.LASF20
+ 539 011f 01       		.byte	0x1
+ 540 0120 CF       		.byte	0xcf
+ 541 0121 28010000 		.4byte	0x128
+ 542 0125 01       		.uleb128 0x1
+ 543 0126 53       		.byte	0x53
+ 544 0127 00       		.byte	0
+ 545 0128 04       		.uleb128 0x4
+ 546 0129 04       		.byte	0x4
+ 547 012a DB000000 		.4byte	0xdb
+ 548 012e 0C       		.uleb128 0xc
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 18
+
+
+ 549 012f 44020000 		.4byte	.LASF25
+ 550 0133 01       		.byte	0x1
+ 551 0134 E5       		.byte	0xe5
+ 552 0135 DB000000 		.4byte	0xdb
+ 553 0139 00000000 		.4byte	.LFB5
+ 554 013d 0C000000 		.4byte	.LFE5-.LFB5
+ 555 0141 01       		.uleb128 0x1
+ 556 0142 9C       		.byte	0x9c
+ 557 0143 55010000 		.4byte	0x155
+ 558 0147 0B       		.uleb128 0xb
+ 559 0148 18020000 		.4byte	.LASF20
+ 560 014c 01       		.byte	0x1
+ 561 014d E7       		.byte	0xe7
+ 562 014e 28010000 		.4byte	0x128
+ 563 0152 01       		.uleb128 0x1
+ 564 0153 53       		.byte	0x53
+ 565 0154 00       		.byte	0
+ 566 0155 0D       		.uleb128 0xd
+ 567 0156 1C000000 		.4byte	.LASF22
+ 568 015a 01       		.byte	0x1
+ 569 015b 0701     		.2byte	0x107
+ 570 015d 00000000 		.4byte	.LFB6
+ 571 0161 10000000 		.4byte	.LFE6-.LFB6
+ 572 0165 01       		.uleb128 0x1
+ 573 0166 9C       		.byte	0x9c
+ 574 0167 7C010000 		.4byte	0x17c
+ 575 016b 0E       		.uleb128 0xe
+ 576 016c 53010000 		.4byte	.LASF24
+ 577 0170 01       		.byte	0x1
+ 578 0171 0701     		.2byte	0x107
+ 579 0173 87000000 		.4byte	0x87
+ 580 0177 00000000 		.4byte	.LLST0
+ 581 017b 00       		.byte	0
+ 582 017c 0F       		.uleb128 0xf
+ 583 017d 31020000 		.4byte	.LASF26
+ 584 0181 01       		.byte	0x1
+ 585 0182 1D01     		.2byte	0x11d
+ 586 0184 87000000 		.4byte	0x87
+ 587 0188 00000000 		.4byte	.LFB7
+ 588 018c 0C000000 		.4byte	.LFE7-.LFB7
+ 589 0190 01       		.uleb128 0x1
+ 590 0191 9C       		.byte	0x9c
+ 591 0192 A7010000 		.4byte	0x1a7
+ 592 0196 10       		.uleb128 0x10
+ 593 0197 53010000 		.4byte	.LASF24
+ 594 019b 01       		.byte	0x1
+ 595 019c 1F01     		.2byte	0x11f
+ 596 019e 87000000 		.4byte	0x87
+ 597 01a2 21000000 		.4byte	.LLST1
+ 598 01a6 00       		.byte	0
+ 599 01a7 11       		.uleb128 0x11
+ 600 01a8 D2010000 		.4byte	.LASF28
+ 601 01ac 01       		.byte	0x1
+ 602 01ad 3801     		.2byte	0x138
+ 603 01af 00000000 		.4byte	.LFB8
+ 604 01b3 0C000000 		.4byte	.LFE8-.LFB8
+ 605 01b7 01       		.uleb128 0x1
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 19
+
+
+ 606 01b8 9C       		.byte	0x9c
+ 607 01b9 12       		.uleb128 0x12
+ 608 01ba 0C000000 		.4byte	.LASF40
+ 609 01be 01       		.byte	0x1
+ 610 01bf 4D01     		.2byte	0x14d
+ 611 01c1 87000000 		.4byte	0x87
+ 612 01c5 00000000 		.4byte	.LFB9
+ 613 01c9 18000000 		.4byte	.LFE9-.LFB9
+ 614 01cd 01       		.uleb128 0x1
+ 615 01ce 9C       		.byte	0x9c
+ 616 01cf 11       		.uleb128 0x11
+ 617 01d0 ED010000 		.4byte	.LASF29
+ 618 01d4 01       		.byte	0x1
+ 619 01d5 6201     		.2byte	0x162
+ 620 01d7 00000000 		.4byte	.LFB10
+ 621 01db 0C000000 		.4byte	.LFE10-.LFB10
+ 622 01df 01       		.uleb128 0x1
+ 623 01e0 9C       		.byte	0x9c
+ 624 01e1 09       		.uleb128 0x9
+ 625 01e2 70000000 		.4byte	.LASF30
+ 626 01e6 01       		.byte	0x1
+ 627 01e7 41       		.byte	0x41
+ 628 01e8 00000000 		.4byte	.LFB0
+ 629 01ec 1C000000 		.4byte	.LFE0-.LFB0
+ 630 01f0 01       		.uleb128 0x1
+ 631 01f1 9C       		.byte	0x9c
+ 632 01f2 33020000 		.4byte	0x233
+ 633 01f6 13       		.uleb128 0x13
+ 634 01f7 06000000 		.4byte	.LVL7
+ 635 01fb CF010000 		.4byte	0x1cf
+ 636 01ff 14       		.uleb128 0x14
+ 637 0200 0C000000 		.4byte	.LVL8
+ 638 0204 F8000000 		.4byte	0xf8
+ 639 0208 16020000 		.4byte	0x216
+ 640 020c 15       		.uleb128 0x15
+ 641 020d 01       		.uleb128 0x1
+ 642 020e 50       		.byte	0x50
+ 643 020f 05       		.uleb128 0x5
+ 644 0210 03       		.byte	0x3
+ 645 0211 00000000 		.4byte	isr_TS_Interrupt
+ 646 0215 00       		.byte	0
+ 647 0216 14       		.uleb128 0x14
+ 648 0217 12000000 		.4byte	.LVL9
+ 649 021b 55010000 		.4byte	0x155
+ 650 021f 29020000 		.4byte	0x229
+ 651 0223 15       		.uleb128 0x15
+ 652 0224 01       		.uleb128 0x1
+ 653 0225 50       		.byte	0x50
+ 654 0226 01       		.uleb128 0x1
+ 655 0227 37       		.byte	0x37
+ 656 0228 00       		.byte	0
+ 657 0229 13       		.uleb128 0x13
+ 658 022a 16000000 		.4byte	.LVL10
+ 659 022e A7010000 		.4byte	0x1a7
+ 660 0232 00       		.byte	0
+ 661 0233 09       		.uleb128 0x9
+ 662 0234 90010000 		.4byte	.LASF31
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 20
+
+
+ 663 0238 01       		.byte	0x1
+ 664 0239 6C       		.byte	0x6c
+ 665 023a 00000000 		.4byte	.LFB1
+ 666 023e 1A000000 		.4byte	.LFE1-.LFB1
+ 667 0242 01       		.uleb128 0x1
+ 668 0243 9C       		.byte	0x9c
+ 669 0244 91020000 		.4byte	0x291
+ 670 0248 16       		.uleb128 0x16
+ 671 0249 B3010000 		.4byte	.LASF23
+ 672 024d 01       		.byte	0x1
+ 673 024e 6C       		.byte	0x6c
+ 674 024f DB000000 		.4byte	0xdb
+ 675 0253 38000000 		.4byte	.LLST2
+ 676 0257 13       		.uleb128 0x13
+ 677 0258 08000000 		.4byte	.LVL12
+ 678 025c CF010000 		.4byte	0x1cf
+ 679 0260 14       		.uleb128 0x14
+ 680 0261 0E000000 		.4byte	.LVL13
+ 681 0265 F8000000 		.4byte	0xf8
+ 682 0269 74020000 		.4byte	0x274
+ 683 026d 15       		.uleb128 0x15
+ 684 026e 01       		.uleb128 0x1
+ 685 026f 50       		.byte	0x50
+ 686 0270 02       		.uleb128 0x2
+ 687 0271 74       		.byte	0x74
+ 688 0272 00       		.sleb128 0
+ 689 0273 00       		.byte	0
+ 690 0274 14       		.uleb128 0x14
+ 691 0275 14000000 		.4byte	.LVL14
+ 692 0279 55010000 		.4byte	0x155
+ 693 027d 87020000 		.4byte	0x287
+ 694 0281 15       		.uleb128 0x15
+ 695 0282 01       		.uleb128 0x1
+ 696 0283 50       		.byte	0x50
+ 697 0284 01       		.uleb128 0x1
+ 698 0285 37       		.byte	0x37
+ 699 0286 00       		.byte	0
+ 700 0287 13       		.uleb128 0x13
+ 701 0288 18000000 		.4byte	.LVL15
+ 702 028c A7010000 		.4byte	0x1a7
+ 703 0290 00       		.byte	0
+ 704 0291 09       		.uleb128 0x9
+ 705 0292 19010000 		.4byte	.LASF32
+ 706 0296 01       		.byte	0x1
+ 707 0297 8A       		.byte	0x8a
+ 708 0298 00000000 		.4byte	.LFB2
+ 709 029c 14000000 		.4byte	.LFE2-.LFB2
+ 710 02a0 01       		.uleb128 0x1
+ 711 02a1 9C       		.byte	0x9c
+ 712 02a2 B9020000 		.4byte	0x2b9
+ 713 02a6 13       		.uleb128 0x13
+ 714 02a7 06000000 		.4byte	.LVL16
+ 715 02ab CF010000 		.4byte	0x1cf
+ 716 02af 13       		.uleb128 0x13
+ 717 02b0 0C000000 		.4byte	.LVL17
+ 718 02b4 F8000000 		.4byte	0xf8
+ 719 02b8 00       		.byte	0
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 21
+
+
+ 720 02b9 11       		.uleb128 0x11
+ 721 02ba 77010000 		.4byte	.LASF33
+ 722 02be 01       		.byte	0x1
+ 723 02bf 7D01     		.2byte	0x17d
+ 724 02c1 00000000 		.4byte	.LFB11
+ 725 02c5 0C000000 		.4byte	.LFE11-.LFB11
+ 726 02c9 01       		.uleb128 0x1
+ 727 02ca 9C       		.byte	0x9c
+ 728 02cb 11       		.uleb128 0x11
+ 729 02cc 5C010000 		.4byte	.LASF34
+ 730 02d0 01       		.byte	0x1
+ 731 02d1 9601     		.2byte	0x196
+ 732 02d3 00000000 		.4byte	.LFB12
+ 733 02d7 0C000000 		.4byte	.LFE12-.LFB12
+ 734 02db 01       		.uleb128 0x1
+ 735 02dc 9C       		.byte	0x9c
+ 736 02dd 17       		.uleb128 0x17
+ 737 02de 42000000 		.4byte	.LASF35
+ 738 02e2 01       		.byte	0x1
+ 739 02e3 1E       		.byte	0x1e
+ 740 02e4 87000000 		.4byte	0x87
+ 741 02e8 17       		.uleb128 0x17
+ 742 02e9 06000000 		.4byte	.LASF36
+ 743 02ed 01       		.byte	0x1
+ 744 02ee 1F       		.byte	0x1f
+ 745 02ef 93000000 		.4byte	0x93
+ 746 02f3 00       		.byte	0
+ 747              		.section	.debug_abbrev,"",%progbits
+ 748              	.Ldebug_abbrev0:
+ 749 0000 01       		.uleb128 0x1
+ 750 0001 11       		.uleb128 0x11
+ 751 0002 01       		.byte	0x1
+ 752 0003 25       		.uleb128 0x25
+ 753 0004 0E       		.uleb128 0xe
+ 754 0005 13       		.uleb128 0x13
+ 755 0006 0B       		.uleb128 0xb
+ 756 0007 03       		.uleb128 0x3
+ 757 0008 0E       		.uleb128 0xe
+ 758 0009 1B       		.uleb128 0x1b
+ 759 000a 0E       		.uleb128 0xe
+ 760 000b 55       		.uleb128 0x55
+ 761 000c 17       		.uleb128 0x17
+ 762 000d 11       		.uleb128 0x11
+ 763 000e 01       		.uleb128 0x1
+ 764 000f 10       		.uleb128 0x10
+ 765 0010 17       		.uleb128 0x17
+ 766 0011 00       		.byte	0
+ 767 0012 00       		.byte	0
+ 768 0013 02       		.uleb128 0x2
+ 769 0014 24       		.uleb128 0x24
+ 770 0015 00       		.byte	0
+ 771 0016 0B       		.uleb128 0xb
+ 772 0017 0B       		.uleb128 0xb
+ 773 0018 3E       		.uleb128 0x3e
+ 774 0019 0B       		.uleb128 0xb
+ 775 001a 03       		.uleb128 0x3
+ 776 001b 08       		.uleb128 0x8
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 22
+
+
+ 777 001c 00       		.byte	0
+ 778 001d 00       		.byte	0
+ 779 001e 03       		.uleb128 0x3
+ 780 001f 24       		.uleb128 0x24
+ 781 0020 00       		.byte	0
+ 782 0021 0B       		.uleb128 0xb
+ 783 0022 0B       		.uleb128 0xb
+ 784 0023 3E       		.uleb128 0x3e
+ 785 0024 0B       		.uleb128 0xb
+ 786 0025 03       		.uleb128 0x3
+ 787 0026 0E       		.uleb128 0xe
+ 788 0027 00       		.byte	0
+ 789 0028 00       		.byte	0
+ 790 0029 04       		.uleb128 0x4
+ 791 002a 0F       		.uleb128 0xf
+ 792 002b 00       		.byte	0
+ 793 002c 0B       		.uleb128 0xb
+ 794 002d 0B       		.uleb128 0xb
+ 795 002e 49       		.uleb128 0x49
+ 796 002f 13       		.uleb128 0x13
+ 797 0030 00       		.byte	0
+ 798 0031 00       		.byte	0
+ 799 0032 05       		.uleb128 0x5
+ 800 0033 15       		.uleb128 0x15
+ 801 0034 00       		.byte	0
+ 802 0035 27       		.uleb128 0x27
+ 803 0036 19       		.uleb128 0x19
+ 804 0037 00       		.byte	0
+ 805 0038 00       		.byte	0
+ 806 0039 06       		.uleb128 0x6
+ 807 003a 16       		.uleb128 0x16
+ 808 003b 00       		.byte	0
+ 809 003c 03       		.uleb128 0x3
+ 810 003d 0E       		.uleb128 0xe
+ 811 003e 3A       		.uleb128 0x3a
+ 812 003f 0B       		.uleb128 0xb
+ 813 0040 3B       		.uleb128 0x3b
+ 814 0041 05       		.uleb128 0x5
+ 815 0042 49       		.uleb128 0x49
+ 816 0043 13       		.uleb128 0x13
+ 817 0044 00       		.byte	0
+ 818 0045 00       		.byte	0
+ 819 0046 07       		.uleb128 0x7
+ 820 0047 35       		.uleb128 0x35
+ 821 0048 00       		.byte	0
+ 822 0049 49       		.uleb128 0x49
+ 823 004a 13       		.uleb128 0x13
+ 824 004b 00       		.byte	0
+ 825 004c 00       		.byte	0
+ 826 004d 08       		.uleb128 0x8
+ 827 004e 2E       		.uleb128 0x2e
+ 828 004f 00       		.byte	0
+ 829 0050 3F       		.uleb128 0x3f
+ 830 0051 19       		.uleb128 0x19
+ 831 0052 03       		.uleb128 0x3
+ 832 0053 0E       		.uleb128 0xe
+ 833 0054 3A       		.uleb128 0x3a
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 23
+
+
+ 834 0055 0B       		.uleb128 0xb
+ 835 0056 3B       		.uleb128 0x3b
+ 836 0057 0B       		.uleb128 0xb
+ 837 0058 27       		.uleb128 0x27
+ 838 0059 19       		.uleb128 0x19
+ 839 005a 11       		.uleb128 0x11
+ 840 005b 01       		.uleb128 0x1
+ 841 005c 12       		.uleb128 0x12
+ 842 005d 06       		.uleb128 0x6
+ 843 005e 40       		.uleb128 0x40
+ 844 005f 18       		.uleb128 0x18
+ 845 0060 9742     		.uleb128 0x2117
+ 846 0062 19       		.uleb128 0x19
+ 847 0063 00       		.byte	0
+ 848 0064 00       		.byte	0
+ 849 0065 09       		.uleb128 0x9
+ 850 0066 2E       		.uleb128 0x2e
+ 851 0067 01       		.byte	0x1
+ 852 0068 3F       		.uleb128 0x3f
+ 853 0069 19       		.uleb128 0x19
+ 854 006a 03       		.uleb128 0x3
+ 855 006b 0E       		.uleb128 0xe
+ 856 006c 3A       		.uleb128 0x3a
+ 857 006d 0B       		.uleb128 0xb
+ 858 006e 3B       		.uleb128 0x3b
+ 859 006f 0B       		.uleb128 0xb
+ 860 0070 27       		.uleb128 0x27
+ 861 0071 19       		.uleb128 0x19
+ 862 0072 11       		.uleb128 0x11
+ 863 0073 01       		.uleb128 0x1
+ 864 0074 12       		.uleb128 0x12
+ 865 0075 06       		.uleb128 0x6
+ 866 0076 40       		.uleb128 0x40
+ 867 0077 18       		.uleb128 0x18
+ 868 0078 9742     		.uleb128 0x2117
+ 869 007a 19       		.uleb128 0x19
+ 870 007b 01       		.uleb128 0x1
+ 871 007c 13       		.uleb128 0x13
+ 872 007d 00       		.byte	0
+ 873 007e 00       		.byte	0
+ 874 007f 0A       		.uleb128 0xa
+ 875 0080 05       		.uleb128 0x5
+ 876 0081 00       		.byte	0
+ 877 0082 03       		.uleb128 0x3
+ 878 0083 0E       		.uleb128 0xe
+ 879 0084 3A       		.uleb128 0x3a
+ 880 0085 0B       		.uleb128 0xb
+ 881 0086 3B       		.uleb128 0x3b
+ 882 0087 0B       		.uleb128 0xb
+ 883 0088 49       		.uleb128 0x49
+ 884 0089 13       		.uleb128 0x13
+ 885 008a 02       		.uleb128 0x2
+ 886 008b 18       		.uleb128 0x18
+ 887 008c 00       		.byte	0
+ 888 008d 00       		.byte	0
+ 889 008e 0B       		.uleb128 0xb
+ 890 008f 34       		.uleb128 0x34
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 24
+
+
+ 891 0090 00       		.byte	0
+ 892 0091 03       		.uleb128 0x3
+ 893 0092 0E       		.uleb128 0xe
+ 894 0093 3A       		.uleb128 0x3a
+ 895 0094 0B       		.uleb128 0xb
+ 896 0095 3B       		.uleb128 0x3b
+ 897 0096 0B       		.uleb128 0xb
+ 898 0097 49       		.uleb128 0x49
+ 899 0098 13       		.uleb128 0x13
+ 900 0099 02       		.uleb128 0x2
+ 901 009a 18       		.uleb128 0x18
+ 902 009b 00       		.byte	0
+ 903 009c 00       		.byte	0
+ 904 009d 0C       		.uleb128 0xc
+ 905 009e 2E       		.uleb128 0x2e
+ 906 009f 01       		.byte	0x1
+ 907 00a0 3F       		.uleb128 0x3f
+ 908 00a1 19       		.uleb128 0x19
+ 909 00a2 03       		.uleb128 0x3
+ 910 00a3 0E       		.uleb128 0xe
+ 911 00a4 3A       		.uleb128 0x3a
+ 912 00a5 0B       		.uleb128 0xb
+ 913 00a6 3B       		.uleb128 0x3b
+ 914 00a7 0B       		.uleb128 0xb
+ 915 00a8 27       		.uleb128 0x27
+ 916 00a9 19       		.uleb128 0x19
+ 917 00aa 49       		.uleb128 0x49
+ 918 00ab 13       		.uleb128 0x13
+ 919 00ac 11       		.uleb128 0x11
+ 920 00ad 01       		.uleb128 0x1
+ 921 00ae 12       		.uleb128 0x12
+ 922 00af 06       		.uleb128 0x6
+ 923 00b0 40       		.uleb128 0x40
+ 924 00b1 18       		.uleb128 0x18
+ 925 00b2 9742     		.uleb128 0x2117
+ 926 00b4 19       		.uleb128 0x19
+ 927 00b5 01       		.uleb128 0x1
+ 928 00b6 13       		.uleb128 0x13
+ 929 00b7 00       		.byte	0
+ 930 00b8 00       		.byte	0
+ 931 00b9 0D       		.uleb128 0xd
+ 932 00ba 2E       		.uleb128 0x2e
+ 933 00bb 01       		.byte	0x1
+ 934 00bc 3F       		.uleb128 0x3f
+ 935 00bd 19       		.uleb128 0x19
+ 936 00be 03       		.uleb128 0x3
+ 937 00bf 0E       		.uleb128 0xe
+ 938 00c0 3A       		.uleb128 0x3a
+ 939 00c1 0B       		.uleb128 0xb
+ 940 00c2 3B       		.uleb128 0x3b
+ 941 00c3 05       		.uleb128 0x5
+ 942 00c4 27       		.uleb128 0x27
+ 943 00c5 19       		.uleb128 0x19
+ 944 00c6 11       		.uleb128 0x11
+ 945 00c7 01       		.uleb128 0x1
+ 946 00c8 12       		.uleb128 0x12
+ 947 00c9 06       		.uleb128 0x6
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 25
+
+
+ 948 00ca 40       		.uleb128 0x40
+ 949 00cb 18       		.uleb128 0x18
+ 950 00cc 9742     		.uleb128 0x2117
+ 951 00ce 19       		.uleb128 0x19
+ 952 00cf 01       		.uleb128 0x1
+ 953 00d0 13       		.uleb128 0x13
+ 954 00d1 00       		.byte	0
+ 955 00d2 00       		.byte	0
+ 956 00d3 0E       		.uleb128 0xe
+ 957 00d4 05       		.uleb128 0x5
+ 958 00d5 00       		.byte	0
+ 959 00d6 03       		.uleb128 0x3
+ 960 00d7 0E       		.uleb128 0xe
+ 961 00d8 3A       		.uleb128 0x3a
+ 962 00d9 0B       		.uleb128 0xb
+ 963 00da 3B       		.uleb128 0x3b
+ 964 00db 05       		.uleb128 0x5
+ 965 00dc 49       		.uleb128 0x49
+ 966 00dd 13       		.uleb128 0x13
+ 967 00de 02       		.uleb128 0x2
+ 968 00df 17       		.uleb128 0x17
+ 969 00e0 00       		.byte	0
+ 970 00e1 00       		.byte	0
+ 971 00e2 0F       		.uleb128 0xf
+ 972 00e3 2E       		.uleb128 0x2e
+ 973 00e4 01       		.byte	0x1
+ 974 00e5 3F       		.uleb128 0x3f
+ 975 00e6 19       		.uleb128 0x19
+ 976 00e7 03       		.uleb128 0x3
+ 977 00e8 0E       		.uleb128 0xe
+ 978 00e9 3A       		.uleb128 0x3a
+ 979 00ea 0B       		.uleb128 0xb
+ 980 00eb 3B       		.uleb128 0x3b
+ 981 00ec 05       		.uleb128 0x5
+ 982 00ed 27       		.uleb128 0x27
+ 983 00ee 19       		.uleb128 0x19
+ 984 00ef 49       		.uleb128 0x49
+ 985 00f0 13       		.uleb128 0x13
+ 986 00f1 11       		.uleb128 0x11
+ 987 00f2 01       		.uleb128 0x1
+ 988 00f3 12       		.uleb128 0x12
+ 989 00f4 06       		.uleb128 0x6
+ 990 00f5 40       		.uleb128 0x40
+ 991 00f6 18       		.uleb128 0x18
+ 992 00f7 9742     		.uleb128 0x2117
+ 993 00f9 19       		.uleb128 0x19
+ 994 00fa 01       		.uleb128 0x1
+ 995 00fb 13       		.uleb128 0x13
+ 996 00fc 00       		.byte	0
+ 997 00fd 00       		.byte	0
+ 998 00fe 10       		.uleb128 0x10
+ 999 00ff 34       		.uleb128 0x34
+ 1000 0100 00       		.byte	0
+ 1001 0101 03       		.uleb128 0x3
+ 1002 0102 0E       		.uleb128 0xe
+ 1003 0103 3A       		.uleb128 0x3a
+ 1004 0104 0B       		.uleb128 0xb
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 26
+
+
+ 1005 0105 3B       		.uleb128 0x3b
+ 1006 0106 05       		.uleb128 0x5
+ 1007 0107 49       		.uleb128 0x49
+ 1008 0108 13       		.uleb128 0x13
+ 1009 0109 02       		.uleb128 0x2
+ 1010 010a 17       		.uleb128 0x17
+ 1011 010b 00       		.byte	0
+ 1012 010c 00       		.byte	0
+ 1013 010d 11       		.uleb128 0x11
+ 1014 010e 2E       		.uleb128 0x2e
+ 1015 010f 00       		.byte	0
+ 1016 0110 3F       		.uleb128 0x3f
+ 1017 0111 19       		.uleb128 0x19
+ 1018 0112 03       		.uleb128 0x3
+ 1019 0113 0E       		.uleb128 0xe
+ 1020 0114 3A       		.uleb128 0x3a
+ 1021 0115 0B       		.uleb128 0xb
+ 1022 0116 3B       		.uleb128 0x3b
+ 1023 0117 05       		.uleb128 0x5
+ 1024 0118 27       		.uleb128 0x27
+ 1025 0119 19       		.uleb128 0x19
+ 1026 011a 11       		.uleb128 0x11
+ 1027 011b 01       		.uleb128 0x1
+ 1028 011c 12       		.uleb128 0x12
+ 1029 011d 06       		.uleb128 0x6
+ 1030 011e 40       		.uleb128 0x40
+ 1031 011f 18       		.uleb128 0x18
+ 1032 0120 9742     		.uleb128 0x2117
+ 1033 0122 19       		.uleb128 0x19
+ 1034 0123 00       		.byte	0
+ 1035 0124 00       		.byte	0
+ 1036 0125 12       		.uleb128 0x12
+ 1037 0126 2E       		.uleb128 0x2e
+ 1038 0127 00       		.byte	0
+ 1039 0128 3F       		.uleb128 0x3f
+ 1040 0129 19       		.uleb128 0x19
+ 1041 012a 03       		.uleb128 0x3
+ 1042 012b 0E       		.uleb128 0xe
+ 1043 012c 3A       		.uleb128 0x3a
+ 1044 012d 0B       		.uleb128 0xb
+ 1045 012e 3B       		.uleb128 0x3b
+ 1046 012f 05       		.uleb128 0x5
+ 1047 0130 27       		.uleb128 0x27
+ 1048 0131 19       		.uleb128 0x19
+ 1049 0132 49       		.uleb128 0x49
+ 1050 0133 13       		.uleb128 0x13
+ 1051 0134 11       		.uleb128 0x11
+ 1052 0135 01       		.uleb128 0x1
+ 1053 0136 12       		.uleb128 0x12
+ 1054 0137 06       		.uleb128 0x6
+ 1055 0138 40       		.uleb128 0x40
+ 1056 0139 18       		.uleb128 0x18
+ 1057 013a 9742     		.uleb128 0x2117
+ 1058 013c 19       		.uleb128 0x19
+ 1059 013d 00       		.byte	0
+ 1060 013e 00       		.byte	0
+ 1061 013f 13       		.uleb128 0x13
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 27
+
+
+ 1062 0140 898201   		.uleb128 0x4109
+ 1063 0143 00       		.byte	0
+ 1064 0144 11       		.uleb128 0x11
+ 1065 0145 01       		.uleb128 0x1
+ 1066 0146 31       		.uleb128 0x31
+ 1067 0147 13       		.uleb128 0x13
+ 1068 0148 00       		.byte	0
+ 1069 0149 00       		.byte	0
+ 1070 014a 14       		.uleb128 0x14
+ 1071 014b 898201   		.uleb128 0x4109
+ 1072 014e 01       		.byte	0x1
+ 1073 014f 11       		.uleb128 0x11
+ 1074 0150 01       		.uleb128 0x1
+ 1075 0151 31       		.uleb128 0x31
+ 1076 0152 13       		.uleb128 0x13
+ 1077 0153 01       		.uleb128 0x1
+ 1078 0154 13       		.uleb128 0x13
+ 1079 0155 00       		.byte	0
+ 1080 0156 00       		.byte	0
+ 1081 0157 15       		.uleb128 0x15
+ 1082 0158 8A8201   		.uleb128 0x410a
+ 1083 015b 00       		.byte	0
+ 1084 015c 02       		.uleb128 0x2
+ 1085 015d 18       		.uleb128 0x18
+ 1086 015e 9142     		.uleb128 0x2111
+ 1087 0160 18       		.uleb128 0x18
+ 1088 0161 00       		.byte	0
+ 1089 0162 00       		.byte	0
+ 1090 0163 16       		.uleb128 0x16
+ 1091 0164 05       		.uleb128 0x5
+ 1092 0165 00       		.byte	0
+ 1093 0166 03       		.uleb128 0x3
+ 1094 0167 0E       		.uleb128 0xe
+ 1095 0168 3A       		.uleb128 0x3a
+ 1096 0169 0B       		.uleb128 0xb
+ 1097 016a 3B       		.uleb128 0x3b
+ 1098 016b 0B       		.uleb128 0xb
+ 1099 016c 49       		.uleb128 0x49
+ 1100 016d 13       		.uleb128 0x13
+ 1101 016e 02       		.uleb128 0x2
+ 1102 016f 17       		.uleb128 0x17
+ 1103 0170 00       		.byte	0
+ 1104 0171 00       		.byte	0
+ 1105 0172 17       		.uleb128 0x17
+ 1106 0173 34       		.uleb128 0x34
+ 1107 0174 00       		.byte	0
+ 1108 0175 03       		.uleb128 0x3
+ 1109 0176 0E       		.uleb128 0xe
+ 1110 0177 3A       		.uleb128 0x3a
+ 1111 0178 0B       		.uleb128 0xb
+ 1112 0179 3B       		.uleb128 0x3b
+ 1113 017a 0B       		.uleb128 0xb
+ 1114 017b 49       		.uleb128 0x49
+ 1115 017c 13       		.uleb128 0x13
+ 1116 017d 3F       		.uleb128 0x3f
+ 1117 017e 19       		.uleb128 0x19
+ 1118 017f 3C       		.uleb128 0x3c
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 28
+
+
+ 1119 0180 19       		.uleb128 0x19
+ 1120 0181 00       		.byte	0
+ 1121 0182 00       		.byte	0
+ 1122 0183 00       		.byte	0
+ 1123              		.section	.debug_loc,"",%progbits
+ 1124              	.Ldebug_loc0:
+ 1125              	.LLST0:
+ 1126 0000 00000000 		.4byte	.LVL3
+ 1127 0004 02000000 		.4byte	.LVL4
+ 1128 0008 0100     		.2byte	0x1
+ 1129 000a 50       		.byte	0x50
+ 1130 000b 02000000 		.4byte	.LVL4
+ 1131 000f 10000000 		.4byte	.LFE6
+ 1132 0013 0400     		.2byte	0x4
+ 1133 0015 F3       		.byte	0xf3
+ 1134 0016 01       		.uleb128 0x1
+ 1135 0017 50       		.byte	0x50
+ 1136 0018 9F       		.byte	0x9f
+ 1137 0019 00000000 		.4byte	0
+ 1138 001d 00000000 		.4byte	0
+ 1139              	.LLST1:
+ 1140 0021 04000000 		.4byte	.LVL5
+ 1141 0025 06000000 		.4byte	.LVL6
+ 1142 0029 0500     		.2byte	0x5
+ 1143 002b 70       		.byte	0x70
+ 1144 002c 00       		.sleb128 0
+ 1145 002d 35       		.byte	0x35
+ 1146 002e 25       		.byte	0x25
+ 1147 002f 9F       		.byte	0x9f
+ 1148 0030 00000000 		.4byte	0
+ 1149 0034 00000000 		.4byte	0
+ 1150              	.LLST2:
+ 1151 0038 00000000 		.4byte	.LVL11
+ 1152 003c 07000000 		.4byte	.LVL12-1
+ 1153 0040 0100     		.2byte	0x1
+ 1154 0042 50       		.byte	0x50
+ 1155 0043 07000000 		.4byte	.LVL12-1
+ 1156 0047 1A000000 		.4byte	.LFE1
+ 1157 004b 0100     		.2byte	0x1
+ 1158 004d 54       		.byte	0x54
+ 1159 004e 00000000 		.4byte	0
+ 1160 0052 00000000 		.4byte	0
+ 1161              		.section	.debug_aranges,"",%progbits
+ 1162 0000 7C000000 		.4byte	0x7c
+ 1163 0004 0200     		.2byte	0x2
+ 1164 0006 00000000 		.4byte	.Ldebug_info0
+ 1165 000a 04       		.byte	0x4
+ 1166 000b 00       		.byte	0
+ 1167 000c 0000     		.2byte	0
+ 1168 000e 0000     		.2byte	0
+ 1169 0010 00000000 		.4byte	.LFB3
+ 1170 0014 18000000 		.4byte	.LFE3-.LFB3
+ 1171 0018 00000000 		.4byte	.LFB4
+ 1172 001c 0C000000 		.4byte	.LFE4-.LFB4
+ 1173 0020 00000000 		.4byte	.LFB5
+ 1174 0024 0C000000 		.4byte	.LFE5-.LFB5
+ 1175 0028 00000000 		.4byte	.LFB6
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 29
+
+
+ 1176 002c 10000000 		.4byte	.LFE6-.LFB6
+ 1177 0030 00000000 		.4byte	.LFB7
+ 1178 0034 0C000000 		.4byte	.LFE7-.LFB7
+ 1179 0038 00000000 		.4byte	.LFB8
+ 1180 003c 0C000000 		.4byte	.LFE8-.LFB8
+ 1181 0040 00000000 		.4byte	.LFB9
+ 1182 0044 18000000 		.4byte	.LFE9-.LFB9
+ 1183 0048 00000000 		.4byte	.LFB10
+ 1184 004c 0C000000 		.4byte	.LFE10-.LFB10
+ 1185 0050 00000000 		.4byte	.LFB0
+ 1186 0054 1C000000 		.4byte	.LFE0-.LFB0
+ 1187 0058 00000000 		.4byte	.LFB1
+ 1188 005c 1A000000 		.4byte	.LFE1-.LFB1
+ 1189 0060 00000000 		.4byte	.LFB2
+ 1190 0064 14000000 		.4byte	.LFE2-.LFB2
+ 1191 0068 00000000 		.4byte	.LFB11
+ 1192 006c 0C000000 		.4byte	.LFE11-.LFB11
+ 1193 0070 00000000 		.4byte	.LFB12
+ 1194 0074 0C000000 		.4byte	.LFE12-.LFB12
+ 1195 0078 00000000 		.4byte	0
+ 1196 007c 00000000 		.4byte	0
+ 1197              		.section	.debug_ranges,"",%progbits
+ 1198              	.Ldebug_ranges0:
+ 1199 0000 00000000 		.4byte	.LFB3
+ 1200 0004 18000000 		.4byte	.LFE3
+ 1201 0008 00000000 		.4byte	.LFB4
+ 1202 000c 0C000000 		.4byte	.LFE4
+ 1203 0010 00000000 		.4byte	.LFB5
+ 1204 0014 0C000000 		.4byte	.LFE5
+ 1205 0018 00000000 		.4byte	.LFB6
+ 1206 001c 10000000 		.4byte	.LFE6
+ 1207 0020 00000000 		.4byte	.LFB7
+ 1208 0024 0C000000 		.4byte	.LFE7
+ 1209 0028 00000000 		.4byte	.LFB8
+ 1210 002c 0C000000 		.4byte	.LFE8
+ 1211 0030 00000000 		.4byte	.LFB9
+ 1212 0034 18000000 		.4byte	.LFE9
+ 1213 0038 00000000 		.4byte	.LFB10
+ 1214 003c 0C000000 		.4byte	.LFE10
+ 1215 0040 00000000 		.4byte	.LFB0
+ 1216 0044 1C000000 		.4byte	.LFE0
+ 1217 0048 00000000 		.4byte	.LFB1
+ 1218 004c 1A000000 		.4byte	.LFE1
+ 1219 0050 00000000 		.4byte	.LFB2
+ 1220 0054 14000000 		.4byte	.LFE2
+ 1221 0058 00000000 		.4byte	.LFB11
+ 1222 005c 0C000000 		.4byte	.LFE11
+ 1223 0060 00000000 		.4byte	.LFB12
+ 1224 0064 0C000000 		.4byte	.LFE12
+ 1225 0068 00000000 		.4byte	0
+ 1226 006c 00000000 		.4byte	0
+ 1227              		.section	.debug_line,"",%progbits
+ 1228              	.Ldebug_line0:
+ 1229 0000 32010000 		.section	.debug_str,"MS",%progbits,1
+ 1229      02004300 
+ 1229      00000201 
+ 1229      FB0E0D00 
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 30
+
+
+ 1229      01010101 
+ 1230              	.LASF18:
+ 1231 0000 72656733 		.ascii	"reg32\000"
+ 1231      3200
+ 1232              	.LASF36:
+ 1233 0006 7469636B 		.ascii	"ticks\000"
+ 1233      7300
+ 1234              	.LASF40:
+ 1235 000c 6973725F 		.ascii	"isr_TS_GetState\000"
+ 1235      54535F47 
+ 1235      65745374 
+ 1235      61746500 
+ 1236              	.LASF22:
+ 1237 001c 6973725F 		.ascii	"isr_TS_SetPriority\000"
+ 1237      54535F53 
+ 1237      65745072 
+ 1237      696F7269 
+ 1237      747900
+ 1238              	.LASF6:
+ 1239 002f 73686F72 		.ascii	"short unsigned int\000"
+ 1239      7420756E 
+ 1239      7369676E 
+ 1239      65642069 
+ 1239      6E7400
+ 1240              	.LASF35:
+ 1241 0042 666C6167 		.ascii	"flag_ts\000"
+ 1241      5F747300 
+ 1242              	.LASF15:
+ 1243 004a 666C6F61 		.ascii	"float\000"
+ 1243      7400
+ 1244              	.LASF38:
+ 1245 0050 47656E65 		.ascii	"Generated_Source\\PSoC5\\isr_TS.c\000"
+ 1245      72617465 
+ 1245      645F536F 
+ 1245      75726365 
+ 1245      5C50536F 
+ 1246              	.LASF30:
+ 1247 0070 6973725F 		.ascii	"isr_TS_Start\000"
+ 1247      54535F53 
+ 1247      74617274 
+ 1247      00
+ 1248              	.LASF4:
+ 1249 007d 756E7369 		.ascii	"unsigned char\000"
+ 1249      676E6564 
+ 1249      20636861 
+ 1249      7200
+ 1250              	.LASF37:
+ 1251 008b 474E5520 		.ascii	"GNU C11 5.4.1 20160609 (release) [ARM/embedded-5-br"
+ 1251      43313120 
+ 1251      352E342E 
+ 1251      31203230 
+ 1251      31363036 
+ 1252 00be 616E6368 		.ascii	"anch revision 237715] -mcpu=cortex-m3 -mthumb -g -O"
+ 1252      20726576 
+ 1252      6973696F 
+ 1252      6E203233 
+ 1252      37373135 
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 31
+
+
+ 1253 00f1 67202D66 		.ascii	"g -ffunction-sections -ffat-lto-objects\000"
+ 1253      66756E63 
+ 1253      74696F6E 
+ 1253      2D736563 
+ 1253      74696F6E 
+ 1254              	.LASF32:
+ 1255 0119 6973725F 		.ascii	"isr_TS_Stop\000"
+ 1255      54535F53 
+ 1255      746F7000 
+ 1256              	.LASF17:
+ 1257 0125 72656738 		.ascii	"reg8\000"
+ 1257      00
+ 1258              	.LASF27:
+ 1259 012a 6973725F 		.ascii	"isr_TS_Interrupt\000"
+ 1259      54535F49 
+ 1259      6E746572 
+ 1259      72757074 
+ 1259      00
+ 1260              	.LASF8:
+ 1261 013b 6C6F6E67 		.ascii	"long unsigned int\000"
+ 1261      20756E73 
+ 1261      69676E65 
+ 1261      6420696E 
+ 1261      7400
+ 1262              	.LASF12:
+ 1263 014d 75696E74 		.ascii	"uint8\000"
+ 1263      3800
+ 1264              	.LASF24:
+ 1265 0153 7072696F 		.ascii	"priority\000"
+ 1265      72697479 
+ 1265      00
+ 1266              	.LASF34:
+ 1267 015c 6973725F 		.ascii	"isr_TS_ClearPending\000"
+ 1267      54535F43 
+ 1267      6C656172 
+ 1267      50656E64 
+ 1267      696E6700 
+ 1268              	.LASF16:
+ 1269 0170 646F7562 		.ascii	"double\000"
+ 1269      6C6500
+ 1270              	.LASF33:
+ 1271 0177 6973725F 		.ascii	"isr_TS_SetPending\000"
+ 1271      54535F53 
+ 1271      65745065 
+ 1271      6E64696E 
+ 1271      6700
+ 1272              	.LASF13:
+ 1273 0189 75696E74 		.ascii	"uint16\000"
+ 1273      313600
+ 1274              	.LASF31:
+ 1275 0190 6973725F 		.ascii	"isr_TS_StartEx\000"
+ 1275      54535F53 
+ 1275      74617274 
+ 1275      457800
+ 1276              	.LASF14:
+ 1277 019f 75696E74 		.ascii	"uint32\000"
+ 1277      333200
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 32
+
+
+ 1278              	.LASF0:
+ 1279 01a6 756E7369 		.ascii	"unsigned int\000"
+ 1279      676E6564 
+ 1279      20696E74 
+ 1279      00
+ 1280              	.LASF23:
+ 1281 01b3 61646472 		.ascii	"address\000"
+ 1281      65737300 
+ 1282              	.LASF9:
+ 1283 01bb 6C6F6E67 		.ascii	"long long unsigned int\000"
+ 1283      206C6F6E 
+ 1283      6720756E 
+ 1283      7369676E 
+ 1283      65642069 
+ 1284              	.LASF28:
+ 1285 01d2 6973725F 		.ascii	"isr_TS_Enable\000"
+ 1285      54535F45 
+ 1285      6E61626C 
+ 1285      6500
+ 1286              	.LASF19:
+ 1287 01e0 63796973 		.ascii	"cyisraddress\000"
+ 1287      72616464 
+ 1287      72657373 
+ 1287      00
+ 1288              	.LASF29:
+ 1289 01ed 6973725F 		.ascii	"isr_TS_Disable\000"
+ 1289      54535F44 
+ 1289      69736162 
+ 1289      6C6500
+ 1290              	.LASF10:
+ 1291 01fc 73697A65 		.ascii	"sizetype\000"
+ 1291      74797065 
+ 1291      00
+ 1292              	.LASF1:
+ 1293 0205 6C6F6E67 		.ascii	"long long int\000"
+ 1293      206C6F6E 
+ 1293      6720696E 
+ 1293      7400
+ 1294              	.LASF11:
+ 1295 0213 63686172 		.ascii	"char\000"
+ 1295      00
+ 1296              	.LASF20:
+ 1297 0218 72616D56 		.ascii	"ramVectorTable\000"
+ 1297      6563746F 
+ 1297      72546162 
+ 1297      6C6500
+ 1298              	.LASF5:
+ 1299 0227 73686F72 		.ascii	"short int\000"
+ 1299      7420696E 
+ 1299      7400
+ 1300              	.LASF26:
+ 1301 0231 6973725F 		.ascii	"isr_TS_GetPriority\000"
+ 1301      54535F47 
+ 1301      65745072 
+ 1301      696F7269 
+ 1301      747900
+ 1302              	.LASF25:
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccNR84A5.s 			page 33
+
+
+ 1303 0244 6973725F 		.ascii	"isr_TS_GetVector\000"
+ 1303      54535F47 
+ 1303      65745665 
+ 1303      63746F72 
+ 1303      00
+ 1304              	.LASF7:
+ 1305 0255 6C6F6E67 		.ascii	"long int\000"
+ 1305      20696E74 
+ 1305      00
+ 1306              	.LASF39:
+ 1307 025e 433A5C54 		.ascii	"C:\\TEMP\\DesignTestStudentPack\\psocSection\\psoc_"
+ 1307      454D505C 
+ 1307      44657369 
+ 1307      676E5465 
+ 1307      73745374 
+ 1308 028d 64657369 		.ascii	"design_test\\PSoC_motor_model_measurements.cydsn\000"
+ 1308      676E5F74 
+ 1308      6573745C 
+ 1308      50536F43 
+ 1308      5F6D6F74 
+ 1309              	.LASF2:
+ 1310 02bd 6C6F6E67 		.ascii	"long double\000"
+ 1310      20646F75 
+ 1310      626C6500 
+ 1311              	.LASF3:
+ 1312 02c9 7369676E 		.ascii	"signed char\000"
+ 1312      65642063 
+ 1312      68617200 
+ 1313              	.LASF21:
+ 1314 02d5 6973725F 		.ascii	"isr_TS_SetVector\000"
+ 1314      54535F53 
+ 1314      65745665 
+ 1314      63746F72 
+ 1314      00
+ 1315              		.ident	"GCC: (GNU Tools for ARM Embedded Processors) 5.4.1 20160609 (release) [ARM/embedded-5-bran

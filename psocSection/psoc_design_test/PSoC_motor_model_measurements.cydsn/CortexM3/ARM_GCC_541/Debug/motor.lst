@@ -1,0 +1,1487 @@
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 1
+
+
+   1              		.syntax unified
+   2              		.cpu cortex-m3
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.thumb
+  14              		.syntax unified
+  15              		.file	"motor.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.global	__aeabi_dsub
+  20              		.global	__aeabi_ddiv
+  21              		.section	.text.init_motor,"ax",%progbits
+  22              		.align	2
+  23              		.global	init_motor
+  24              		.thumb
+  25              		.thumb_func
+  26              		.type	init_motor, %function
+  27              	init_motor:
+  28              	.LFB63:
+  29              		.file 1 "motor.c"
+   1:motor.c       **** /* ========================================
+   2:motor.c       ****  *
+   3:motor.c       ****  * Copyright YOUR COMPANY, THE YEAR
+   4:motor.c       ****  * All Rights Reserved
+   5:motor.c       ****  * UNPUBLISHED, LICENSED SOFTWARE.
+   6:motor.c       ****  *
+   7:motor.c       ****  * CONFIDENTIAL AND PROPRIETARY INFORMATION
+   8:motor.c       ****  * WHICH IS THE PROPERTY OF your company.
+   9:motor.c       ****  *
+  10:motor.c       ****  * ========================================
+  11:motor.c       **** */
+  12:motor.c       **** #include "project.h"
+  13:motor.c       **** #include <math.h>
+  14:motor.c       **** #include "constants.h"
+  15:motor.c       **** 
+  16:motor.c       **** double ts = TS;
+  17:motor.c       **** double tau = TAU;
+  18:motor.c       **** double DEADBAND = 0.1;
+  19:motor.c       **** double sf = 1;
+  20:motor.c       **** int16 vi;
+  21:motor.c       **** uint8 dac_value;
+  22:motor.c       **** double va;
+  23:motor.c       **** extern double shaft_speed;
+  24:motor.c       **** uint8 flag_ts = 0;
+  25:motor.c       **** uint16 ticks = 0;
+  26:motor.c       **** 
+  27:motor.c       **** double motor(double vi);
+  28:motor.c       **** void update_motor(void);
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 2
+
+
+  29:motor.c       **** 
+  30:motor.c       **** 
+  31:motor.c       **** //* ========================================
+  32:motor.c       **** void init_motor(void)
+  33:motor.c       **** {
+  30              		.loc 1 33 0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34 0000 10B5     		push	{r4, lr}
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 4, -8
+  37              		.cfi_offset 14, -4
+  34:motor.c       ****  
+  35:motor.c       **** 
+  36:motor.c       ****     VDAC_Start();
+  38              		.loc 1 36 0
+  39 0002 FFF7FEFF 		bl	VDAC_Start
+  40              	.LVL0:
+  37:motor.c       ****     VDAC_SetValue(127);
+  41              		.loc 1 37 0
+  42 0006 7F20     		movs	r0, #127
+  43 0008 FFF7FEFF 		bl	VDAC_SetValue
+  44              	.LVL1:
+  38:motor.c       **** 
+  39:motor.c       ****     Opamp_1_Start();
+  45              		.loc 1 39 0
+  46 000c FFF7FEFF 		bl	Opamp_1_Start
+  47              	.LVL2:
+  40:motor.c       ****     Opamp_2_Start();
+  48              		.loc 1 40 0
+  49 0010 FFF7FEFF 		bl	Opamp_2_Start
+  50              	.LVL3:
+  41:motor.c       **** 
+  42:motor.c       ****     TIMER_Start();
+  51              		.loc 1 42 0
+  52 0014 FFF7FEFF 		bl	TIMER_Start
+  53              	.LVL4:
+  43:motor.c       ****     TIMER_WritePeriod((uint16)(TIMER_PERIOD));
+  54              		.loc 1 43 0
+  55 0018 4FF4FA70 		mov	r0, #500
+  56 001c FFF7FEFF 		bl	TIMER_WritePeriod
+  57              	.LVL5:
+  44:motor.c       ****    
+  45:motor.c       ****     ADC_SAR_Start();
+  58              		.loc 1 45 0
+  59 0020 FFF7FEFF 		bl	ADC_SAR_Start
+  60              	.LVL6:
+  46:motor.c       ****     
+  47:motor.c       ****     isr_TS_Start();
+  61              		.loc 1 47 0
+  62 0024 FFF7FEFF 		bl	isr_TS_Start
+  63              	.LVL7:
+  48:motor.c       ****    
+  49:motor.c       ****     sf = 2.048/(2.048-DEADBAND);    
+  64              		.loc 1 49 0
+  65 0028 0B4C     		ldr	r4, .L3+8
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 3
+
+
+  66 002a D4E90023 		ldrd	r2, [r4]
+  67 002e 08A1     		adr	r1, .L3
+  68 0030 D1E90001 		ldrd	r0, [r1]
+  69 0034 FFF7FEFF 		bl	__aeabi_dsub
+  70              	.LVL8:
+  71 0038 0246     		mov	r2, r0
+  72 003a 0B46     		mov	r3, r1
+  73 003c 04A1     		adr	r1, .L3
+  74 003e D1E90001 		ldrd	r0, [r1]
+  75 0042 FFF7FEFF 		bl	__aeabi_ddiv
+  76              	.LVL9:
+  77 0046 C4E90201 		strd	r0, [r4, #8]
+  78 004a 10BD     		pop	{r4, pc}
+  79              	.L4:
+  80 004c AFF30080 		.align	3
+  81              	.L3:
+  82 0050 FCA9F1D2 		.word	-755914244
+  83 0054 4D620040 		.word	1073766989
+  84 0058 00000000 		.word	.LANCHOR0
+  85              		.cfi_endproc
+  86              	.LFE63:
+  87              		.size	init_motor, .-init_motor
+  88              		.global	__aeabi_dcmplt
+  89              		.global	__aeabi_dadd
+  90              		.global	__aeabi_dmul
+  91              		.global	__aeabi_dcmpgt
+  92              		.section	.text.motor,"ax",%progbits
+  93              		.align	2
+  94              		.global	motor
+  95              		.thumb
+  96              		.thumb_func
+  97              		.type	motor, %function
+  98              	motor:
+  99              	.LFB65:
+  50:motor.c       **** }
+  51:motor.c       **** //* ========================================
+  52:motor.c       **** void update_motor(void)
+  53:motor.c       **** {
+  54:motor.c       ****     if (flag_ts == 1)
+  55:motor.c       ****     {
+  56:motor.c       ****         
+  57:motor.c       ****         va = ADC_SAR_CountsTo_Volts(ADC_SAR_GetResult16())-2.048;
+  58:motor.c       ****         shaft_speed = motor(va);
+  59:motor.c       ****         dac_value = (uint8) ((shaft_speed)*127/2.048+127);
+  60:motor.c       ****         VDAC_SetValue(dac_value);
+  61:motor.c       ****         flag_ts = 0;
+  62:motor.c       ****     }
+  63:motor.c       **** }
+  64:motor.c       **** 
+  65:motor.c       **** //* ========================================
+  66:motor.c       **** double motor(double vi)
+  67:motor.c       **** //volatile double v;
+  68:motor.c       **** // % vc = vci + (vi-vci)*(1-exp(-Ts/(R*C)));
+  69:motor.c       **** {
+ 100              		.loc 1 69 0
+ 101              		.cfi_startproc
+ 102              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 4
+
+
+ 103              		@ frame_needed = 0, uses_anonymous_args = 0
+ 104              	.LVL10:
+ 105 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 106              		.cfi_def_cfa_offset 24
+ 107              		.cfi_offset 3, -24
+ 108              		.cfi_offset 4, -20
+ 109              		.cfi_offset 5, -16
+ 110              		.cfi_offset 6, -12
+ 111              		.cfi_offset 7, -8
+ 112              		.cfi_offset 14, -4
+ 113 0002 0646     		mov	r6, r0
+ 114 0004 0F46     		mov	r7, r1
+  70:motor.c       ****     static double v = 0;
+  71:motor.c       ****     if (vi>DEADBAND)
+ 115              		.loc 1 71 0
+ 116 0006 384B     		ldr	r3, .L22+16
+ 117 0008 1D68     		ldr	r5, [r3]
+ 118 000a 5C68     		ldr	r4, [r3, #4]
+ 119 000c 0246     		mov	r2, r0
+ 120 000e 0B46     		mov	r3, r1
+ 121 0010 2846     		mov	r0, r5
+ 122              	.LVL11:
+ 123 0012 2146     		mov	r1, r4
+ 124 0014 FFF7FEFF 		bl	__aeabi_dcmplt
+ 125              	.LVL12:
+ 126 0018 30B1     		cbz	r0, .L19
+  72:motor.c       ****         vi -= DEADBAND;
+ 127              		.loc 1 72 0
+ 128 001a 2A46     		mov	r2, r5
+ 129 001c 2346     		mov	r3, r4
+ 130 001e 3046     		mov	r0, r6
+ 131 0020 3946     		mov	r1, r7
+ 132 0022 FFF7FEFF 		bl	__aeabi_dsub
+ 133              	.LVL13:
+ 134 0026 10E0     		b	.L8
+ 135              	.LVL14:
+ 136              	.L19:
+  73:motor.c       ****     else
+  74:motor.c       ****     {
+  75:motor.c       ****     if (vi<-DEADBAND)
+ 137              		.loc 1 75 0
+ 138 0028 2A46     		mov	r2, r5
+ 139 002a 04F10043 		add	r3, r4, #-2147483648
+ 140 002e 3046     		mov	r0, r6
+ 141 0030 3946     		mov	r1, r7
+ 142 0032 FFF7FEFF 		bl	__aeabi_dcmplt
+ 143              	.LVL15:
+ 144 0036 30B1     		cbz	r0, .L20
+  76:motor.c       ****         vi += DEADBAND;
+ 145              		.loc 1 76 0
+ 146 0038 3246     		mov	r2, r6
+ 147 003a 3B46     		mov	r3, r7
+ 148 003c 2846     		mov	r0, r5
+ 149 003e 2146     		mov	r1, r4
+ 150 0040 FFF7FEFF 		bl	__aeabi_dadd
+ 151              	.LVL16:
+ 152 0044 01E0     		b	.L8
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 5
+
+
+ 153              	.LVL17:
+ 154              	.L20:
+  77:motor.c       ****     else
+  78:motor.c       ****         vi = 0;
+ 155              		.loc 1 78 0
+ 156 0046 0020     		movs	r0, #0
+ 157 0048 0021     		movs	r1, #0
+ 158              	.LVL18:
+ 159              	.L8:
+  79:motor.c       ****     }
+  80:motor.c       ****     
+  81:motor.c       ****     vi = vi * sf;
+ 160              		.loc 1 81 0
+ 161 004a 274C     		ldr	r4, .L22+16
+ 162 004c D4E90223 		ldrd	r2, [r4, #8]
+ 163 0050 FFF7FEFF 		bl	__aeabi_dmul
+ 164              	.LVL19:
+  82:motor.c       ****     v = v + (vi-v)*(1-exp(-ts/(tau)));
+ 165              		.loc 1 82 0
+ 166 0054 254D     		ldr	r5, .L22+20
+ 167 0056 D5E90023 		ldrd	r2, [r5]
+ 168 005a FFF7FEFF 		bl	__aeabi_dsub
+ 169              	.LVL20:
+ 170 005e 0646     		mov	r6, r0
+ 171 0060 0F46     		mov	r7, r1
+ 172 0062 D4F814E0 		ldr	lr, [r4, #20]
+ 173 0066 D4E90623 		ldrd	r2, [r4, #24]
+ 174 006a 2069     		ldr	r0, [r4, #16]
+ 175 006c 0EF10041 		add	r1, lr, #-2147483648
+ 176 0070 FFF7FEFF 		bl	__aeabi_ddiv
+ 177              	.LVL21:
+ 178 0074 FFF7FEFF 		bl	exp
+ 179              	.LVL22:
+ 180 0078 0246     		mov	r2, r0
+ 181 007a 0B46     		mov	r3, r1
+ 182 007c 0020     		movs	r0, #0
+ 183 007e 1C49     		ldr	r1, .L22+24
+ 184 0080 FFF7FEFF 		bl	__aeabi_dsub
+ 185              	.LVL23:
+ 186 0084 0246     		mov	r2, r0
+ 187 0086 0B46     		mov	r3, r1
+ 188 0088 3046     		mov	r0, r6
+ 189 008a 3946     		mov	r1, r7
+ 190 008c FFF7FEFF 		bl	__aeabi_dmul
+ 191              	.LVL24:
+ 192 0090 D5E90023 		ldrd	r2, [r5]
+ 193 0094 FFF7FEFF 		bl	__aeabi_dadd
+ 194              	.LVL25:
+ 195 0098 C5E90001 		strd	r0, [r5]
+  83:motor.c       ****     
+  84:motor.c       ****     if (v > 2.048) 
+ 196              		.loc 1 84 0
+ 197 009c 0EA3     		adr	r3, .L22
+ 198 009e D3E90023 		ldrd	r2, [r3]
+ 199 00a2 FFF7FEFF 		bl	__aeabi_dcmpgt
+ 200              	.LVL26:
+ 201 00a6 20B1     		cbz	r0, .L10
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 6
+
+
+  85:motor.c       ****         v = 2.048;
+ 202              		.loc 1 85 0
+ 203 00a8 0BA1     		adr	r1, .L22
+ 204 00aa D1E90001 		ldrd	r0, [r1]
+ 205 00ae C5E90001 		strd	r0, [r5]
+ 206              	.L10:
+  86:motor.c       ****     if (v < -2.048)
+ 207              		.loc 1 86 0
+ 208 00b2 0BA3     		adr	r3, .L22+8
+ 209 00b4 D3E90023 		ldrd	r2, [r3]
+ 210 00b8 0C49     		ldr	r1, .L22+20
+ 211 00ba D1E90001 		ldrd	r0, [r1]
+ 212 00be FFF7FEFF 		bl	__aeabi_dcmplt
+ 213              	.LVL27:
+ 214 00c2 28B1     		cbz	r0, .L12
+  87:motor.c       ****         v = -2.048;
+ 215              		.loc 1 87 0
+ 216 00c4 06A1     		adr	r1, .L22+8
+ 217 00c6 D1E90001 		ldrd	r0, [r1]
+ 218 00ca 084B     		ldr	r3, .L22+20
+ 219 00cc C3E90001 		strd	r0, [r3]
+ 220              	.L12:
+  88:motor.c       ****     
+  89:motor.c       ****     return v;
+  90:motor.c       **** }
+ 221              		.loc 1 90 0
+ 222 00d0 064B     		ldr	r3, .L22+20
+ 223 00d2 D3E90001 		ldrd	r0, [r3]
+ 224 00d6 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 225              	.L23:
+ 226              		.align	3
+ 227              	.L22:
+ 228 00d8 FCA9F1D2 		.word	-755914244
+ 229 00dc 4D620040 		.word	1073766989
+ 230 00e0 FCA9F1D2 		.word	-755914244
+ 231 00e4 4D6200C0 		.word	-1073716659
+ 232 00e8 00000000 		.word	.LANCHOR0
+ 233 00ec 00000000 		.word	.LANCHOR1
+ 234 00f0 0000F03F 		.word	1072693248
+ 235              		.cfi_endproc
+ 236              	.LFE65:
+ 237              		.size	motor, .-motor
+ 238              		.global	__aeabi_f2d
+ 239              		.global	__aeabi_d2uiz
+ 240              		.section	.text.update_motor,"ax",%progbits
+ 241              		.align	2
+ 242              		.global	update_motor
+ 243              		.thumb
+ 244              		.thumb_func
+ 245              		.type	update_motor, %function
+ 246              	update_motor:
+ 247              	.LFB64:
+  53:motor.c       ****     if (flag_ts == 1)
+ 248              		.loc 1 53 0
+ 249              		.cfi_startproc
+ 250              		@ args = 0, pretend = 0, frame = 0
+ 251              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 7
+
+
+ 252 0000 08B5     		push	{r3, lr}
+ 253              		.cfi_def_cfa_offset 8
+ 254              		.cfi_offset 3, -8
+ 255              		.cfi_offset 14, -4
+  54:motor.c       ****     {
+ 256              		.loc 1 54 0
+ 257 0002 1D4B     		ldr	r3, .L27+16
+ 258 0004 1B7A     		ldrb	r3, [r3, #8]	@ zero_extendqisi2
+ 259 0006 012B     		cmp	r3, #1
+ 260 0008 2BD1     		bne	.L24
+  57:motor.c       ****         shaft_speed = motor(va);
+ 261              		.loc 1 57 0
+ 262 000a FFF7FEFF 		bl	ADC_SAR_GetResult16
+ 263              	.LVL28:
+ 264 000e FFF7FEFF 		bl	ADC_SAR_CountsTo_Volts
+ 265              	.LVL29:
+ 266 0012 FFF7FEFF 		bl	__aeabi_f2d
+ 267              	.LVL30:
+ 268 0016 14A3     		adr	r3, .L27
+ 269 0018 D3E90023 		ldrd	r2, [r3]
+ 270 001c FFF7FEFF 		bl	__aeabi_dsub
+ 271              	.LVL31:
+ 272 0020 164B     		ldr	r3, .L27+20
+ 273 0022 C3E90001 		strd	r0, [r3]
+  58:motor.c       ****         dac_value = (uint8) ((shaft_speed)*127/2.048+127);
+ 274              		.loc 1 58 0
+ 275 0026 FFF7FEFF 		bl	motor
+ 276              	.LVL32:
+ 277 002a 154B     		ldr	r3, .L27+24
+ 278 002c C3E90001 		strd	r0, [r3]
+  59:motor.c       ****         VDAC_SetValue(dac_value);
+ 279              		.loc 1 59 0
+ 280 0030 0FA3     		adr	r3, .L27+8
+ 281 0032 D3E90023 		ldrd	r2, [r3]
+ 282 0036 FFF7FEFF 		bl	__aeabi_dmul
+ 283              	.LVL33:
+ 284 003a 0BA3     		adr	r3, .L27
+ 285 003c D3E90023 		ldrd	r2, [r3]
+ 286 0040 FFF7FEFF 		bl	__aeabi_ddiv
+ 287              	.LVL34:
+ 288 0044 0AA3     		adr	r3, .L27+8
+ 289 0046 D3E90023 		ldrd	r2, [r3]
+ 290 004a FFF7FEFF 		bl	__aeabi_dadd
+ 291              	.LVL35:
+ 292 004e FFF7FEFF 		bl	__aeabi_d2uiz
+ 293              	.LVL36:
+ 294 0052 C0B2     		uxtb	r0, r0
+ 295 0054 0B4B     		ldr	r3, .L27+28
+ 296 0056 1870     		strb	r0, [r3]
+  60:motor.c       ****         flag_ts = 0;
+ 297              		.loc 1 60 0
+ 298 0058 FFF7FEFF 		bl	VDAC_SetValue
+ 299              	.LVL37:
+  61:motor.c       ****     }
+ 300              		.loc 1 61 0
+ 301 005c 0022     		movs	r2, #0
+ 302 005e 064B     		ldr	r3, .L27+16
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 8
+
+
+ 303 0060 1A72     		strb	r2, [r3, #8]
+ 304              	.L24:
+ 305 0062 08BD     		pop	{r3, pc}
+ 306              	.L28:
+ 307 0064 AFF30080 		.align	3
+ 308              	.L27:
+ 309 0068 FCA9F1D2 		.word	-755914244
+ 310 006c 4D620040 		.word	1073766989
+ 311 0070 00000000 		.word	0
+ 312 0074 00C05F40 		.word	1080016896
+ 313 0078 00000000 		.word	.LANCHOR1
+ 314 007c 00000000 		.word	va
+ 315 0080 00000000 		.word	shaft_speed
+ 316 0084 00000000 		.word	dac_value
+ 317              		.cfi_endproc
+ 318              	.LFE64:
+ 319              		.size	update_motor, .-update_motor
+ 320              		.global	ticks
+ 321              		.global	flag_ts
+ 322              		.comm	va,8,8
+ 323              		.comm	dac_value,1,1
+ 324              		.comm	vi,2,2
+ 325              		.global	sf
+ 326              		.global	DEADBAND
+ 327              		.global	tau
+ 328              		.global	ts
+ 329              		.data
+ 330              		.align	3
+ 331              		.set	.LANCHOR0,. + 0
+ 332              		.type	DEADBAND, %object
+ 333              		.size	DEADBAND, 8
+ 334              	DEADBAND:
+ 335 0000 9A999999 		.word	-1717986918
+ 336 0004 9999B93F 		.word	1069128089
+ 337              		.type	sf, %object
+ 338              		.size	sf, 8
+ 339              	sf:
+ 340 0008 00000000 		.word	0
+ 341 000c 0000F03F 		.word	1072693248
+ 342              		.type	ts, %object
+ 343              		.size	ts, 8
+ 344              	ts:
+ 345 0010 FCA9F1D2 		.word	-755914244
+ 346 0014 4D62403F 		.word	1061184077
+ 347              		.type	tau, %object
+ 348              		.size	tau, 8
+ 349              	tau:
+ 350 0018 7B14AE47 		.word	1202590843
+ 351 001c E17A843F 		.word	1065646817
+ 352              		.bss
+ 353              		.align	3
+ 354              		.set	.LANCHOR1,. + 0
+ 355              		.type	v.6560, %object
+ 356              		.size	v.6560, 8
+ 357              	v.6560:
+ 358 0000 00000000 		.space	8
+ 358      00000000 
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 9
+
+
+ 359              		.type	flag_ts, %object
+ 360              		.size	flag_ts, 1
+ 361              	flag_ts:
+ 362 0008 00       		.space	1
+ 363 0009 00       		.space	1
+ 364              		.type	ticks, %object
+ 365              		.size	ticks, 2
+ 366              	ticks:
+ 367 000a 0000     		.space	2
+ 368              		.text
+ 369              	.Letext0:
+ 370              		.file 2 "c:\\program files (x86)\\cypress\\psoc creator\\4.2\\psoc creator\\import\\gnu\\arm\\5.4.
+ 371              		.file 3 "c:\\program files (x86)\\cypress\\psoc creator\\4.2\\psoc creator\\import\\gnu\\arm\\5.4.
+ 372              		.file 4 "Generated_Source\\PSoC5/cytypes.h"
+ 373              		.file 5 "Generated_Source\\PSoC5/core_cm3.h"
+ 374              		.file 6 "Generated_Source\\PSoC5/VDAC.h"
+ 375              		.file 7 "Generated_Source\\PSoC5/Opamp_1.h"
+ 376              		.file 8 "Generated_Source\\PSoC5/Opamp_2.h"
+ 377              		.file 9 "Generated_Source\\PSoC5/TIMER.h"
+ 378              		.file 10 "Generated_Source\\PSoC5/ADC_SAR.h"
+ 379              		.file 11 "Generated_Source\\PSoC5/isr_TS.h"
+ 380              		.file 12 "c:\\program files (x86)\\cypress\\psoc creator\\4.2\\psoc creator\\import\\gnu\\arm\\5.4
+ 381              		.section	.debug_info,"",%progbits
+ 382              	.Ldebug_info0:
+ 383 0000 DE020000 		.4byte	0x2de
+ 384 0004 0400     		.2byte	0x4
+ 385 0006 00000000 		.4byte	.Ldebug_abbrev0
+ 386 000a 04       		.byte	0x4
+ 387 000b 01       		.uleb128 0x1
+ 388 000c A6000000 		.4byte	.LASF37
+ 389 0010 0C       		.byte	0xc
+ 390 0011 5C000000 		.4byte	.LASF38
+ 391 0015 24020000 		.4byte	.LASF39
+ 392 0019 00000000 		.4byte	.Ldebug_ranges0+0
+ 393 001d 00000000 		.4byte	0
+ 394 0021 00000000 		.4byte	.Ldebug_line0
+ 395 0025 02       		.uleb128 0x2
+ 396 0026 08       		.byte	0x8
+ 397 0027 04       		.byte	0x4
+ 398 0028 83010000 		.4byte	.LASF0
+ 399 002c 02       		.uleb128 0x2
+ 400 002d 01       		.byte	0x1
+ 401 002e 06       		.byte	0x6
+ 402 002f 8B020000 		.4byte	.LASF1
+ 403 0033 02       		.uleb128 0x2
+ 404 0034 01       		.byte	0x1
+ 405 0035 08       		.byte	0x8
+ 406 0036 98000000 		.4byte	.LASF2
+ 407 003a 02       		.uleb128 0x2
+ 408 003b 02       		.byte	0x2
+ 409 003c 05       		.byte	0x5
+ 410 003d F9010000 		.4byte	.LASF3
+ 411 0041 02       		.uleb128 0x2
+ 412 0042 02       		.byte	0x2
+ 413 0043 07       		.byte	0x7
+ 414 0044 4C010000 		.4byte	.LASF4
+ 415 0048 03       		.uleb128 0x3
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 10
+
+
+ 416 0049 20000000 		.4byte	.LASF10
+ 417 004d 02       		.byte	0x2
+ 418 004e 3F       		.byte	0x3f
+ 419 004f 53000000 		.4byte	0x53
+ 420 0053 02       		.uleb128 0x2
+ 421 0054 04       		.byte	0x4
+ 422 0055 05       		.byte	0x5
+ 423 0056 1B020000 		.4byte	.LASF5
+ 424 005a 02       		.uleb128 0x2
+ 425 005b 04       		.byte	0x4
+ 426 005c 07       		.byte	0x7
+ 427 005d 3A010000 		.4byte	.LASF6
+ 428 0061 02       		.uleb128 0x2
+ 429 0062 08       		.byte	0x8
+ 430 0063 05       		.byte	0x5
+ 431 0064 00000000 		.4byte	.LASF7
+ 432 0068 02       		.uleb128 0x2
+ 433 0069 08       		.byte	0x8
+ 434 006a 07       		.byte	0x7
+ 435 006b 6A000000 		.4byte	.LASF8
+ 436 006f 04       		.uleb128 0x4
+ 437 0070 04       		.byte	0x4
+ 438 0071 05       		.byte	0x5
+ 439 0072 696E7400 		.ascii	"int\000"
+ 440 0076 02       		.uleb128 0x2
+ 441 0077 04       		.byte	0x4
+ 442 0078 07       		.byte	0x7
+ 443 0079 9D010000 		.4byte	.LASF9
+ 444 007d 03       		.uleb128 0x3
+ 445 007e F1010000 		.4byte	.LASF11
+ 446 0082 03       		.byte	0x3
+ 447 0083 2C       		.byte	0x2c
+ 448 0084 48000000 		.4byte	0x48
+ 449 0088 05       		.uleb128 0x5
+ 450 0089 03020000 		.4byte	.LASF12
+ 451 008d 04       		.byte	0x4
+ 452 008e E701     		.2byte	0x1e7
+ 453 0090 33000000 		.4byte	0x33
+ 454 0094 05       		.uleb128 0x5
+ 455 0095 8A010000 		.4byte	.LASF13
+ 456 0099 04       		.byte	0x4
+ 457 009a E801     		.2byte	0x1e8
+ 458 009c 41000000 		.4byte	0x41
+ 459 00a0 05       		.uleb128 0x5
+ 460 00a1 34010000 		.4byte	.LASF14
+ 461 00a5 04       		.byte	0x4
+ 462 00a6 EB01     		.2byte	0x1eb
+ 463 00a8 3A000000 		.4byte	0x3a
+ 464 00ac 02       		.uleb128 0x2
+ 465 00ad 04       		.byte	0x4
+ 466 00ae 04       		.byte	0x4
+ 467 00af 64000000 		.4byte	.LASF15
+ 468 00b3 02       		.uleb128 0x2
+ 469 00b4 01       		.byte	0x1
+ 470 00b5 08       		.byte	0x8
+ 471 00b6 DE010000 		.4byte	.LASF16
+ 472 00ba 02       		.uleb128 0x2
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 11
+
+
+ 473 00bb 08       		.byte	0x8
+ 474 00bc 04       		.byte	0x4
+ 475 00bd C3010000 		.4byte	.LASF17
+ 476 00c1 02       		.uleb128 0x2
+ 477 00c2 04       		.byte	0x4
+ 478 00c3 07       		.byte	0x7
+ 479 00c4 CF010000 		.4byte	.LASF18
+ 480 00c8 06       		.uleb128 0x6
+ 481 00c9 B8010000 		.4byte	.LASF19
+ 482 00cd 01       		.byte	0x1
+ 483 00ce 20       		.byte	0x20
+ 484 00cf 00000000 		.4byte	.LFB63
+ 485 00d3 5C000000 		.4byte	.LFE63-.LFB63
+ 486 00d7 01       		.uleb128 0x1
+ 487 00d8 9C       		.byte	0x9c
+ 488 00d9 3D010000 		.4byte	0x13d
+ 489 00dd 07       		.uleb128 0x7
+ 490 00de 06000000 		.4byte	.LVL0
+ 491 00e2 68020000 		.4byte	0x268
+ 492 00e6 08       		.uleb128 0x8
+ 493 00e7 0C000000 		.4byte	.LVL1
+ 494 00eb 73020000 		.4byte	0x273
+ 495 00ef FA000000 		.4byte	0xfa
+ 496 00f3 09       		.uleb128 0x9
+ 497 00f4 01       		.uleb128 0x1
+ 498 00f5 50       		.byte	0x50
+ 499 00f6 02       		.uleb128 0x2
+ 500 00f7 08       		.byte	0x8
+ 501 00f8 7F       		.byte	0x7f
+ 502 00f9 00       		.byte	0
+ 503 00fa 07       		.uleb128 0x7
+ 504 00fb 10000000 		.4byte	.LVL2
+ 505 00ff 7E020000 		.4byte	0x27e
+ 506 0103 07       		.uleb128 0x7
+ 507 0104 14000000 		.4byte	.LVL3
+ 508 0108 89020000 		.4byte	0x289
+ 509 010c 07       		.uleb128 0x7
+ 510 010d 18000000 		.4byte	.LVL4
+ 511 0111 94020000 		.4byte	0x294
+ 512 0115 08       		.uleb128 0x8
+ 513 0116 20000000 		.4byte	.LVL5
+ 514 011a 9F020000 		.4byte	0x29f
+ 515 011e 2A010000 		.4byte	0x12a
+ 516 0122 09       		.uleb128 0x9
+ 517 0123 01       		.uleb128 0x1
+ 518 0124 50       		.byte	0x50
+ 519 0125 03       		.uleb128 0x3
+ 520 0126 0A       		.byte	0xa
+ 521 0127 F401     		.2byte	0x1f4
+ 522 0129 00       		.byte	0
+ 523 012a 07       		.uleb128 0x7
+ 524 012b 24000000 		.4byte	.LVL6
+ 525 012f AA020000 		.4byte	0x2aa
+ 526 0133 07       		.uleb128 0x7
+ 527 0134 28000000 		.4byte	.LVL7
+ 528 0138 B5020000 		.4byte	0x2b5
+ 529 013c 00       		.byte	0
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 12
+
+
+ 530 013d 0A       		.uleb128 0xa
+ 531 013e D8010000 		.4byte	.LASF40
+ 532 0142 01       		.byte	0x1
+ 533 0143 42       		.byte	0x42
+ 534 0144 25000000 		.4byte	0x25
+ 535 0148 00000000 		.4byte	.LFB65
+ 536 014c F4000000 		.4byte	.LFE65-.LFB65
+ 537 0150 01       		.uleb128 0x1
+ 538 0151 9C       		.byte	0x9c
+ 539 0152 7D010000 		.4byte	0x17d
+ 540 0156 0B       		.uleb128 0xb
+ 541 0157 766900   		.ascii	"vi\000"
+ 542 015a 01       		.byte	0x1
+ 543 015b 42       		.byte	0x42
+ 544 015c 25000000 		.4byte	0x25
+ 545 0160 00000000 		.4byte	.LLST0
+ 546 0164 0C       		.uleb128 0xc
+ 547 0165 7600     		.ascii	"v\000"
+ 548 0167 01       		.byte	0x1
+ 549 0168 46       		.byte	0x46
+ 550 0169 25000000 		.4byte	0x25
+ 551 016d 05       		.uleb128 0x5
+ 552 016e 03       		.byte	0x3
+ 553 016f 00000000 		.4byte	v.6560
+ 554 0173 07       		.uleb128 0x7
+ 555 0174 78000000 		.4byte	.LVL22
+ 556 0178 C0020000 		.4byte	0x2c0
+ 557 017c 00       		.byte	0
+ 558 017d 06       		.uleb128 0x6
+ 559 017e 38000000 		.4byte	.LASF20
+ 560 0182 01       		.byte	0x1
+ 561 0183 34       		.byte	0x34
+ 562 0184 00000000 		.4byte	.LFB64
+ 563 0188 88000000 		.4byte	.LFE64-.LFB64
+ 564 018c 01       		.uleb128 0x1
+ 565 018d 9C       		.byte	0x9c
+ 566 018e B7010000 		.4byte	0x1b7
+ 567 0192 07       		.uleb128 0x7
+ 568 0193 0E000000 		.4byte	.LVL28
+ 569 0197 CB020000 		.4byte	0x2cb
+ 570 019b 07       		.uleb128 0x7
+ 571 019c 12000000 		.4byte	.LVL29
+ 572 01a0 D6020000 		.4byte	0x2d6
+ 573 01a4 07       		.uleb128 0x7
+ 574 01a5 2A000000 		.4byte	.LVL32
+ 575 01a9 3D010000 		.4byte	0x13d
+ 576 01ad 07       		.uleb128 0x7
+ 577 01ae 5C000000 		.4byte	.LVL37
+ 578 01b2 73020000 		.4byte	0x273
+ 579 01b6 00       		.byte	0
+ 580 01b7 0D       		.uleb128 0xd
+ 581 01b8 5F010000 		.4byte	.LASF21
+ 582 01bc 05       		.byte	0x5
+ 583 01bd 1207     		.2byte	0x712
+ 584 01bf C3010000 		.4byte	0x1c3
+ 585 01c3 0E       		.uleb128 0xe
+ 586 01c4 7D000000 		.4byte	0x7d
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 13
+
+
+ 587 01c8 0F       		.uleb128 0xf
+ 588 01c9 747300   		.ascii	"ts\000"
+ 589 01cc 01       		.byte	0x1
+ 590 01cd 10       		.byte	0x10
+ 591 01ce 25000000 		.4byte	0x25
+ 592 01d2 05       		.uleb128 0x5
+ 593 01d3 03       		.byte	0x3
+ 594 01d4 00000000 		.4byte	ts
+ 595 01d8 0F       		.uleb128 0xf
+ 596 01d9 74617500 		.ascii	"tau\000"
+ 597 01dd 01       		.byte	0x1
+ 598 01de 11       		.byte	0x11
+ 599 01df 25000000 		.4byte	0x25
+ 600 01e3 05       		.uleb128 0x5
+ 601 01e4 03       		.byte	0x3
+ 602 01e5 00000000 		.4byte	tau
+ 603 01e9 10       		.uleb128 0x10
+ 604 01ea 53000000 		.4byte	.LASF22
+ 605 01ee 01       		.byte	0x1
+ 606 01ef 12       		.byte	0x12
+ 607 01f0 25000000 		.4byte	0x25
+ 608 01f4 05       		.uleb128 0x5
+ 609 01f5 03       		.byte	0x3
+ 610 01f6 00000000 		.4byte	DEADBAND
+ 611 01fa 0F       		.uleb128 0xf
+ 612 01fb 736600   		.ascii	"sf\000"
+ 613 01fe 01       		.byte	0x1
+ 614 01ff 13       		.byte	0x13
+ 615 0200 25000000 		.4byte	0x25
+ 616 0204 05       		.uleb128 0x5
+ 617 0205 03       		.byte	0x3
+ 618 0206 00000000 		.4byte	sf
+ 619 020a 0F       		.uleb128 0xf
+ 620 020b 766900   		.ascii	"vi\000"
+ 621 020e 01       		.byte	0x1
+ 622 020f 14       		.byte	0x14
+ 623 0210 A0000000 		.4byte	0xa0
+ 624 0214 05       		.uleb128 0x5
+ 625 0215 03       		.byte	0x3
+ 626 0216 00000000 		.4byte	vi
+ 627 021a 10       		.uleb128 0x10
+ 628 021b 81000000 		.4byte	.LASF23
+ 629 021f 01       		.byte	0x1
+ 630 0220 15       		.byte	0x15
+ 631 0221 88000000 		.4byte	0x88
+ 632 0225 05       		.uleb128 0x5
+ 633 0226 03       		.byte	0x3
+ 634 0227 00000000 		.4byte	dac_value
+ 635 022b 0F       		.uleb128 0xf
+ 636 022c 766100   		.ascii	"va\000"
+ 637 022f 01       		.byte	0x1
+ 638 0230 16       		.byte	0x16
+ 639 0231 25000000 		.4byte	0x25
+ 640 0235 05       		.uleb128 0x5
+ 641 0236 03       		.byte	0x3
+ 642 0237 00000000 		.4byte	va
+ 643 023b 11       		.uleb128 0x11
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 14
+
+
+ 644 023c 91010000 		.4byte	.LASF24
+ 645 0240 01       		.byte	0x1
+ 646 0241 17       		.byte	0x17
+ 647 0242 25000000 		.4byte	0x25
+ 648 0246 10       		.uleb128 0x10
+ 649 0247 83020000 		.4byte	.LASF25
+ 650 024b 01       		.byte	0x1
+ 651 024c 18       		.byte	0x18
+ 652 024d 88000000 		.4byte	0x88
+ 653 0251 05       		.uleb128 0x5
+ 654 0252 03       		.byte	0x3
+ 655 0253 00000000 		.4byte	flag_ts
+ 656 0257 10       		.uleb128 0x10
+ 657 0258 0E000000 		.4byte	.LASF26
+ 658 025c 01       		.byte	0x1
+ 659 025d 19       		.byte	0x19
+ 660 025e 94000000 		.4byte	0x94
+ 661 0262 05       		.uleb128 0x5
+ 662 0263 03       		.byte	0x3
+ 663 0264 00000000 		.4byte	ticks
+ 664 0268 12       		.uleb128 0x12
+ 665 0269 AB020000 		.4byte	.LASF27
+ 666 026d AB020000 		.4byte	.LASF27
+ 667 0271 06       		.byte	0x6
+ 668 0272 33       		.byte	0x33
+ 669 0273 12       		.uleb128 0x12
+ 670 0274 E3010000 		.4byte	.LASF28
+ 671 0278 E3010000 		.4byte	.LASF28
+ 672 027c 06       		.byte	0x6
+ 673 027d 37       		.byte	0x37
+ 674 027e 12       		.uleb128 0x12
+ 675 027f 2A000000 		.4byte	.LASF29
+ 676 0283 2A000000 		.4byte	.LASF29
+ 677 0287 07       		.byte	0x7
+ 678 0288 33       		.byte	0x33
+ 679 0289 12       		.uleb128 0x12
+ 680 028a 45000000 		.4byte	.LASF30
+ 681 028e 45000000 		.4byte	.LASF30
+ 682 0292 08       		.byte	0x8
+ 683 0293 33       		.byte	0x33
+ 684 0294 12       		.uleb128 0x12
+ 685 0295 14000000 		.4byte	.LASF31
+ 686 0299 14000000 		.4byte	.LASF31
+ 687 029d 09       		.byte	0x9
+ 688 029e 5A       		.byte	0x5a
+ 689 029f 12       		.uleb128 0x12
+ 690 02a0 09020000 		.4byte	.LASF32
+ 691 02a4 09020000 		.4byte	.LASF32
+ 692 02a8 09       		.byte	0x9
+ 693 02a9 68       		.byte	0x68
+ 694 02aa 12       		.uleb128 0x12
+ 695 02ab AA010000 		.4byte	.LASF33
+ 696 02af AA010000 		.4byte	.LASF33
+ 697 02b3 0A       		.byte	0xa
+ 698 02b4 34       		.byte	0x34
+ 699 02b5 12       		.uleb128 0x12
+ 700 02b6 8B000000 		.4byte	.LASF34
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 15
+
+
+ 701 02ba 8B000000 		.4byte	.LASF34
+ 702 02be 0B       		.byte	0xb
+ 703 02bf 17       		.byte	0x17
+ 704 02c0 13       		.uleb128 0x13
+ 705 02c1 65787000 		.ascii	"exp\000"
+ 706 02c5 65787000 		.ascii	"exp\000"
+ 707 02c9 0C       		.byte	0xc
+ 708 02ca 82       		.byte	0x82
+ 709 02cb 12       		.uleb128 0x12
+ 710 02cc 97020000 		.4byte	.LASF35
+ 711 02d0 97020000 		.4byte	.LASF35
+ 712 02d4 0A       		.byte	0xa
+ 713 02d5 3B       		.byte	0x3b
+ 714 02d6 12       		.uleb128 0x12
+ 715 02d7 6C010000 		.4byte	.LASF36
+ 716 02db 6C010000 		.4byte	.LASF36
+ 717 02df 0A       		.byte	0xa
+ 718 02e0 41       		.byte	0x41
+ 719 02e1 00       		.byte	0
+ 720              		.section	.debug_abbrev,"",%progbits
+ 721              	.Ldebug_abbrev0:
+ 722 0000 01       		.uleb128 0x1
+ 723 0001 11       		.uleb128 0x11
+ 724 0002 01       		.byte	0x1
+ 725 0003 25       		.uleb128 0x25
+ 726 0004 0E       		.uleb128 0xe
+ 727 0005 13       		.uleb128 0x13
+ 728 0006 0B       		.uleb128 0xb
+ 729 0007 03       		.uleb128 0x3
+ 730 0008 0E       		.uleb128 0xe
+ 731 0009 1B       		.uleb128 0x1b
+ 732 000a 0E       		.uleb128 0xe
+ 733 000b 55       		.uleb128 0x55
+ 734 000c 17       		.uleb128 0x17
+ 735 000d 11       		.uleb128 0x11
+ 736 000e 01       		.uleb128 0x1
+ 737 000f 10       		.uleb128 0x10
+ 738 0010 17       		.uleb128 0x17
+ 739 0011 00       		.byte	0
+ 740 0012 00       		.byte	0
+ 741 0013 02       		.uleb128 0x2
+ 742 0014 24       		.uleb128 0x24
+ 743 0015 00       		.byte	0
+ 744 0016 0B       		.uleb128 0xb
+ 745 0017 0B       		.uleb128 0xb
+ 746 0018 3E       		.uleb128 0x3e
+ 747 0019 0B       		.uleb128 0xb
+ 748 001a 03       		.uleb128 0x3
+ 749 001b 0E       		.uleb128 0xe
+ 750 001c 00       		.byte	0
+ 751 001d 00       		.byte	0
+ 752 001e 03       		.uleb128 0x3
+ 753 001f 16       		.uleb128 0x16
+ 754 0020 00       		.byte	0
+ 755 0021 03       		.uleb128 0x3
+ 756 0022 0E       		.uleb128 0xe
+ 757 0023 3A       		.uleb128 0x3a
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 16
+
+
+ 758 0024 0B       		.uleb128 0xb
+ 759 0025 3B       		.uleb128 0x3b
+ 760 0026 0B       		.uleb128 0xb
+ 761 0027 49       		.uleb128 0x49
+ 762 0028 13       		.uleb128 0x13
+ 763 0029 00       		.byte	0
+ 764 002a 00       		.byte	0
+ 765 002b 04       		.uleb128 0x4
+ 766 002c 24       		.uleb128 0x24
+ 767 002d 00       		.byte	0
+ 768 002e 0B       		.uleb128 0xb
+ 769 002f 0B       		.uleb128 0xb
+ 770 0030 3E       		.uleb128 0x3e
+ 771 0031 0B       		.uleb128 0xb
+ 772 0032 03       		.uleb128 0x3
+ 773 0033 08       		.uleb128 0x8
+ 774 0034 00       		.byte	0
+ 775 0035 00       		.byte	0
+ 776 0036 05       		.uleb128 0x5
+ 777 0037 16       		.uleb128 0x16
+ 778 0038 00       		.byte	0
+ 779 0039 03       		.uleb128 0x3
+ 780 003a 0E       		.uleb128 0xe
+ 781 003b 3A       		.uleb128 0x3a
+ 782 003c 0B       		.uleb128 0xb
+ 783 003d 3B       		.uleb128 0x3b
+ 784 003e 05       		.uleb128 0x5
+ 785 003f 49       		.uleb128 0x49
+ 786 0040 13       		.uleb128 0x13
+ 787 0041 00       		.byte	0
+ 788 0042 00       		.byte	0
+ 789 0043 06       		.uleb128 0x6
+ 790 0044 2E       		.uleb128 0x2e
+ 791 0045 01       		.byte	0x1
+ 792 0046 3F       		.uleb128 0x3f
+ 793 0047 19       		.uleb128 0x19
+ 794 0048 03       		.uleb128 0x3
+ 795 0049 0E       		.uleb128 0xe
+ 796 004a 3A       		.uleb128 0x3a
+ 797 004b 0B       		.uleb128 0xb
+ 798 004c 3B       		.uleb128 0x3b
+ 799 004d 0B       		.uleb128 0xb
+ 800 004e 27       		.uleb128 0x27
+ 801 004f 19       		.uleb128 0x19
+ 802 0050 11       		.uleb128 0x11
+ 803 0051 01       		.uleb128 0x1
+ 804 0052 12       		.uleb128 0x12
+ 805 0053 06       		.uleb128 0x6
+ 806 0054 40       		.uleb128 0x40
+ 807 0055 18       		.uleb128 0x18
+ 808 0056 9642     		.uleb128 0x2116
+ 809 0058 19       		.uleb128 0x19
+ 810 0059 01       		.uleb128 0x1
+ 811 005a 13       		.uleb128 0x13
+ 812 005b 00       		.byte	0
+ 813 005c 00       		.byte	0
+ 814 005d 07       		.uleb128 0x7
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 17
+
+
+ 815 005e 898201   		.uleb128 0x4109
+ 816 0061 00       		.byte	0
+ 817 0062 11       		.uleb128 0x11
+ 818 0063 01       		.uleb128 0x1
+ 819 0064 31       		.uleb128 0x31
+ 820 0065 13       		.uleb128 0x13
+ 821 0066 00       		.byte	0
+ 822 0067 00       		.byte	0
+ 823 0068 08       		.uleb128 0x8
+ 824 0069 898201   		.uleb128 0x4109
+ 825 006c 01       		.byte	0x1
+ 826 006d 11       		.uleb128 0x11
+ 827 006e 01       		.uleb128 0x1
+ 828 006f 31       		.uleb128 0x31
+ 829 0070 13       		.uleb128 0x13
+ 830 0071 01       		.uleb128 0x1
+ 831 0072 13       		.uleb128 0x13
+ 832 0073 00       		.byte	0
+ 833 0074 00       		.byte	0
+ 834 0075 09       		.uleb128 0x9
+ 835 0076 8A8201   		.uleb128 0x410a
+ 836 0079 00       		.byte	0
+ 837 007a 02       		.uleb128 0x2
+ 838 007b 18       		.uleb128 0x18
+ 839 007c 9142     		.uleb128 0x2111
+ 840 007e 18       		.uleb128 0x18
+ 841 007f 00       		.byte	0
+ 842 0080 00       		.byte	0
+ 843 0081 0A       		.uleb128 0xa
+ 844 0082 2E       		.uleb128 0x2e
+ 845 0083 01       		.byte	0x1
+ 846 0084 3F       		.uleb128 0x3f
+ 847 0085 19       		.uleb128 0x19
+ 848 0086 03       		.uleb128 0x3
+ 849 0087 0E       		.uleb128 0xe
+ 850 0088 3A       		.uleb128 0x3a
+ 851 0089 0B       		.uleb128 0xb
+ 852 008a 3B       		.uleb128 0x3b
+ 853 008b 0B       		.uleb128 0xb
+ 854 008c 27       		.uleb128 0x27
+ 855 008d 19       		.uleb128 0x19
+ 856 008e 49       		.uleb128 0x49
+ 857 008f 13       		.uleb128 0x13
+ 858 0090 11       		.uleb128 0x11
+ 859 0091 01       		.uleb128 0x1
+ 860 0092 12       		.uleb128 0x12
+ 861 0093 06       		.uleb128 0x6
+ 862 0094 40       		.uleb128 0x40
+ 863 0095 18       		.uleb128 0x18
+ 864 0096 9642     		.uleb128 0x2116
+ 865 0098 19       		.uleb128 0x19
+ 866 0099 01       		.uleb128 0x1
+ 867 009a 13       		.uleb128 0x13
+ 868 009b 00       		.byte	0
+ 869 009c 00       		.byte	0
+ 870 009d 0B       		.uleb128 0xb
+ 871 009e 05       		.uleb128 0x5
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 18
+
+
+ 872 009f 00       		.byte	0
+ 873 00a0 03       		.uleb128 0x3
+ 874 00a1 08       		.uleb128 0x8
+ 875 00a2 3A       		.uleb128 0x3a
+ 876 00a3 0B       		.uleb128 0xb
+ 877 00a4 3B       		.uleb128 0x3b
+ 878 00a5 0B       		.uleb128 0xb
+ 879 00a6 49       		.uleb128 0x49
+ 880 00a7 13       		.uleb128 0x13
+ 881 00a8 02       		.uleb128 0x2
+ 882 00a9 17       		.uleb128 0x17
+ 883 00aa 00       		.byte	0
+ 884 00ab 00       		.byte	0
+ 885 00ac 0C       		.uleb128 0xc
+ 886 00ad 34       		.uleb128 0x34
+ 887 00ae 00       		.byte	0
+ 888 00af 03       		.uleb128 0x3
+ 889 00b0 08       		.uleb128 0x8
+ 890 00b1 3A       		.uleb128 0x3a
+ 891 00b2 0B       		.uleb128 0xb
+ 892 00b3 3B       		.uleb128 0x3b
+ 893 00b4 0B       		.uleb128 0xb
+ 894 00b5 49       		.uleb128 0x49
+ 895 00b6 13       		.uleb128 0x13
+ 896 00b7 02       		.uleb128 0x2
+ 897 00b8 18       		.uleb128 0x18
+ 898 00b9 00       		.byte	0
+ 899 00ba 00       		.byte	0
+ 900 00bb 0D       		.uleb128 0xd
+ 901 00bc 34       		.uleb128 0x34
+ 902 00bd 00       		.byte	0
+ 903 00be 03       		.uleb128 0x3
+ 904 00bf 0E       		.uleb128 0xe
+ 905 00c0 3A       		.uleb128 0x3a
+ 906 00c1 0B       		.uleb128 0xb
+ 907 00c2 3B       		.uleb128 0x3b
+ 908 00c3 05       		.uleb128 0x5
+ 909 00c4 49       		.uleb128 0x49
+ 910 00c5 13       		.uleb128 0x13
+ 911 00c6 3F       		.uleb128 0x3f
+ 912 00c7 19       		.uleb128 0x19
+ 913 00c8 3C       		.uleb128 0x3c
+ 914 00c9 19       		.uleb128 0x19
+ 915 00ca 00       		.byte	0
+ 916 00cb 00       		.byte	0
+ 917 00cc 0E       		.uleb128 0xe
+ 918 00cd 35       		.uleb128 0x35
+ 919 00ce 00       		.byte	0
+ 920 00cf 49       		.uleb128 0x49
+ 921 00d0 13       		.uleb128 0x13
+ 922 00d1 00       		.byte	0
+ 923 00d2 00       		.byte	0
+ 924 00d3 0F       		.uleb128 0xf
+ 925 00d4 34       		.uleb128 0x34
+ 926 00d5 00       		.byte	0
+ 927 00d6 03       		.uleb128 0x3
+ 928 00d7 08       		.uleb128 0x8
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 19
+
+
+ 929 00d8 3A       		.uleb128 0x3a
+ 930 00d9 0B       		.uleb128 0xb
+ 931 00da 3B       		.uleb128 0x3b
+ 932 00db 0B       		.uleb128 0xb
+ 933 00dc 49       		.uleb128 0x49
+ 934 00dd 13       		.uleb128 0x13
+ 935 00de 3F       		.uleb128 0x3f
+ 936 00df 19       		.uleb128 0x19
+ 937 00e0 02       		.uleb128 0x2
+ 938 00e1 18       		.uleb128 0x18
+ 939 00e2 00       		.byte	0
+ 940 00e3 00       		.byte	0
+ 941 00e4 10       		.uleb128 0x10
+ 942 00e5 34       		.uleb128 0x34
+ 943 00e6 00       		.byte	0
+ 944 00e7 03       		.uleb128 0x3
+ 945 00e8 0E       		.uleb128 0xe
+ 946 00e9 3A       		.uleb128 0x3a
+ 947 00ea 0B       		.uleb128 0xb
+ 948 00eb 3B       		.uleb128 0x3b
+ 949 00ec 0B       		.uleb128 0xb
+ 950 00ed 49       		.uleb128 0x49
+ 951 00ee 13       		.uleb128 0x13
+ 952 00ef 3F       		.uleb128 0x3f
+ 953 00f0 19       		.uleb128 0x19
+ 954 00f1 02       		.uleb128 0x2
+ 955 00f2 18       		.uleb128 0x18
+ 956 00f3 00       		.byte	0
+ 957 00f4 00       		.byte	0
+ 958 00f5 11       		.uleb128 0x11
+ 959 00f6 34       		.uleb128 0x34
+ 960 00f7 00       		.byte	0
+ 961 00f8 03       		.uleb128 0x3
+ 962 00f9 0E       		.uleb128 0xe
+ 963 00fa 3A       		.uleb128 0x3a
+ 964 00fb 0B       		.uleb128 0xb
+ 965 00fc 3B       		.uleb128 0x3b
+ 966 00fd 0B       		.uleb128 0xb
+ 967 00fe 49       		.uleb128 0x49
+ 968 00ff 13       		.uleb128 0x13
+ 969 0100 3F       		.uleb128 0x3f
+ 970 0101 19       		.uleb128 0x19
+ 971 0102 3C       		.uleb128 0x3c
+ 972 0103 19       		.uleb128 0x19
+ 973 0104 00       		.byte	0
+ 974 0105 00       		.byte	0
+ 975 0106 12       		.uleb128 0x12
+ 976 0107 2E       		.uleb128 0x2e
+ 977 0108 00       		.byte	0
+ 978 0109 3F       		.uleb128 0x3f
+ 979 010a 19       		.uleb128 0x19
+ 980 010b 3C       		.uleb128 0x3c
+ 981 010c 19       		.uleb128 0x19
+ 982 010d 6E       		.uleb128 0x6e
+ 983 010e 0E       		.uleb128 0xe
+ 984 010f 03       		.uleb128 0x3
+ 985 0110 0E       		.uleb128 0xe
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 20
+
+
+ 986 0111 3A       		.uleb128 0x3a
+ 987 0112 0B       		.uleb128 0xb
+ 988 0113 3B       		.uleb128 0x3b
+ 989 0114 0B       		.uleb128 0xb
+ 990 0115 00       		.byte	0
+ 991 0116 00       		.byte	0
+ 992 0117 13       		.uleb128 0x13
+ 993 0118 2E       		.uleb128 0x2e
+ 994 0119 00       		.byte	0
+ 995 011a 3F       		.uleb128 0x3f
+ 996 011b 19       		.uleb128 0x19
+ 997 011c 3C       		.uleb128 0x3c
+ 998 011d 19       		.uleb128 0x19
+ 999 011e 6E       		.uleb128 0x6e
+ 1000 011f 08       		.uleb128 0x8
+ 1001 0120 03       		.uleb128 0x3
+ 1002 0121 08       		.uleb128 0x8
+ 1003 0122 3A       		.uleb128 0x3a
+ 1004 0123 0B       		.uleb128 0xb
+ 1005 0124 3B       		.uleb128 0x3b
+ 1006 0125 0B       		.uleb128 0xb
+ 1007 0126 00       		.byte	0
+ 1008 0127 00       		.byte	0
+ 1009 0128 00       		.byte	0
+ 1010              		.section	.debug_loc,"",%progbits
+ 1011              	.Ldebug_loc0:
+ 1012              	.LLST0:
+ 1013 0000 00000000 		.4byte	.LVL10
+ 1014 0004 12000000 		.4byte	.LVL11
+ 1015 0008 0600     		.2byte	0x6
+ 1016 000a 50       		.byte	0x50
+ 1017 000b 93       		.byte	0x93
+ 1018 000c 04       		.uleb128 0x4
+ 1019 000d 51       		.byte	0x51
+ 1020 000e 93       		.byte	0x93
+ 1021 000f 04       		.uleb128 0x4
+ 1022 0010 12000000 		.4byte	.LVL11
+ 1023 0014 26000000 		.4byte	.LVL13
+ 1024 0018 0600     		.2byte	0x6
+ 1025 001a F3       		.byte	0xf3
+ 1026 001b 03       		.uleb128 0x3
+ 1027 001c F5       		.byte	0xf5
+ 1028 001d 00       		.uleb128 0
+ 1029 001e 25       		.uleb128 0x25
+ 1030 001f 9F       		.byte	0x9f
+ 1031 0020 26000000 		.4byte	.LVL13
+ 1032 0024 28000000 		.4byte	.LVL14
+ 1033 0028 0600     		.2byte	0x6
+ 1034 002a 50       		.byte	0x50
+ 1035 002b 93       		.byte	0x93
+ 1036 002c 04       		.uleb128 0x4
+ 1037 002d 51       		.byte	0x51
+ 1038 002e 93       		.byte	0x93
+ 1039 002f 04       		.uleb128 0x4
+ 1040 0030 28000000 		.4byte	.LVL14
+ 1041 0034 44000000 		.4byte	.LVL16
+ 1042 0038 0600     		.2byte	0x6
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 21
+
+
+ 1043 003a F3       		.byte	0xf3
+ 1044 003b 03       		.uleb128 0x3
+ 1045 003c F5       		.byte	0xf5
+ 1046 003d 00       		.uleb128 0
+ 1047 003e 25       		.uleb128 0x25
+ 1048 003f 9F       		.byte	0x9f
+ 1049 0040 44000000 		.4byte	.LVL16
+ 1050 0044 46000000 		.4byte	.LVL17
+ 1051 0048 0600     		.2byte	0x6
+ 1052 004a 50       		.byte	0x50
+ 1053 004b 93       		.byte	0x93
+ 1054 004c 04       		.uleb128 0x4
+ 1055 004d 51       		.byte	0x51
+ 1056 004e 93       		.byte	0x93
+ 1057 004f 04       		.uleb128 0x4
+ 1058 0050 46000000 		.4byte	.LVL17
+ 1059 0054 4A000000 		.4byte	.LVL18
+ 1060 0058 0600     		.2byte	0x6
+ 1061 005a F3       		.byte	0xf3
+ 1062 005b 03       		.uleb128 0x3
+ 1063 005c F5       		.byte	0xf5
+ 1064 005d 00       		.uleb128 0
+ 1065 005e 25       		.uleb128 0x25
+ 1066 005f 9F       		.byte	0x9f
+ 1067 0060 4A000000 		.4byte	.LVL18
+ 1068 0064 53000000 		.4byte	.LVL19-1
+ 1069 0068 0600     		.2byte	0x6
+ 1070 006a 50       		.byte	0x50
+ 1071 006b 93       		.byte	0x93
+ 1072 006c 04       		.uleb128 0x4
+ 1073 006d 51       		.byte	0x51
+ 1074 006e 93       		.byte	0x93
+ 1075 006f 04       		.uleb128 0x4
+ 1076 0070 54000000 		.4byte	.LVL19
+ 1077 0074 5D000000 		.4byte	.LVL20-1
+ 1078 0078 0600     		.2byte	0x6
+ 1079 007a 50       		.byte	0x50
+ 1080 007b 93       		.byte	0x93
+ 1081 007c 04       		.uleb128 0x4
+ 1082 007d 51       		.byte	0x51
+ 1083 007e 93       		.byte	0x93
+ 1084 007f 04       		.uleb128 0x4
+ 1085 0080 00000000 		.4byte	0
+ 1086 0084 00000000 		.4byte	0
+ 1087              		.section	.debug_aranges,"",%progbits
+ 1088 0000 2C000000 		.4byte	0x2c
+ 1089 0004 0200     		.2byte	0x2
+ 1090 0006 00000000 		.4byte	.Ldebug_info0
+ 1091 000a 04       		.byte	0x4
+ 1092 000b 00       		.byte	0
+ 1093 000c 0000     		.2byte	0
+ 1094 000e 0000     		.2byte	0
+ 1095 0010 00000000 		.4byte	.LFB63
+ 1096 0014 5C000000 		.4byte	.LFE63-.LFB63
+ 1097 0018 00000000 		.4byte	.LFB65
+ 1098 001c F4000000 		.4byte	.LFE65-.LFB65
+ 1099 0020 00000000 		.4byte	.LFB64
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 22
+
+
+ 1100 0024 88000000 		.4byte	.LFE64-.LFB64
+ 1101 0028 00000000 		.4byte	0
+ 1102 002c 00000000 		.4byte	0
+ 1103              		.section	.debug_ranges,"",%progbits
+ 1104              	.Ldebug_ranges0:
+ 1105 0000 00000000 		.4byte	.LFB63
+ 1106 0004 5C000000 		.4byte	.LFE63
+ 1107 0008 00000000 		.4byte	.LFB65
+ 1108 000c F4000000 		.4byte	.LFE65
+ 1109 0010 00000000 		.4byte	.LFB64
+ 1110 0014 88000000 		.4byte	.LFE64
+ 1111 0018 00000000 		.4byte	0
+ 1112 001c 00000000 		.4byte	0
+ 1113              		.section	.debug_line,"",%progbits
+ 1114              	.Ldebug_line0:
+ 1115 0000 59020000 		.section	.debug_str,"MS",%progbits,1
+ 1115      02000702 
+ 1115      00000201 
+ 1115      FB0E0D00 
+ 1115      01010101 
+ 1116              	.LASF7:
+ 1117 0000 6C6F6E67 		.ascii	"long long int\000"
+ 1117      206C6F6E 
+ 1117      6720696E 
+ 1117      7400
+ 1118              	.LASF26:
+ 1119 000e 7469636B 		.ascii	"ticks\000"
+ 1119      7300
+ 1120              	.LASF31:
+ 1121 0014 54494D45 		.ascii	"TIMER_Start\000"
+ 1121      525F5374 
+ 1121      61727400 
+ 1122              	.LASF10:
+ 1123 0020 5F5F696E 		.ascii	"__int32_t\000"
+ 1123      7433325F 
+ 1123      7400
+ 1124              	.LASF29:
+ 1125 002a 4F70616D 		.ascii	"Opamp_1_Start\000"
+ 1125      705F315F 
+ 1125      53746172 
+ 1125      7400
+ 1126              	.LASF20:
+ 1127 0038 75706461 		.ascii	"update_motor\000"
+ 1127      74655F6D 
+ 1127      6F746F72 
+ 1127      00
+ 1128              	.LASF30:
+ 1129 0045 4F70616D 		.ascii	"Opamp_2_Start\000"
+ 1129      705F325F 
+ 1129      53746172 
+ 1129      7400
+ 1130              	.LASF22:
+ 1131 0053 44454144 		.ascii	"DEADBAND\000"
+ 1131      42414E44 
+ 1131      00
+ 1132              	.LASF38:
+ 1133 005c 6D6F746F 		.ascii	"motor.c\000"
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 23
+
+
+ 1133      722E6300 
+ 1134              	.LASF15:
+ 1135 0064 666C6F61 		.ascii	"float\000"
+ 1135      7400
+ 1136              	.LASF8:
+ 1137 006a 6C6F6E67 		.ascii	"long long unsigned int\000"
+ 1137      206C6F6E 
+ 1137      6720756E 
+ 1137      7369676E 
+ 1137      65642069 
+ 1138              	.LASF23:
+ 1139 0081 6461635F 		.ascii	"dac_value\000"
+ 1139      76616C75 
+ 1139      6500
+ 1140              	.LASF34:
+ 1141 008b 6973725F 		.ascii	"isr_TS_Start\000"
+ 1141      54535F53 
+ 1141      74617274 
+ 1141      00
+ 1142              	.LASF2:
+ 1143 0098 756E7369 		.ascii	"unsigned char\000"
+ 1143      676E6564 
+ 1143      20636861 
+ 1143      7200
+ 1144              	.LASF37:
+ 1145 00a6 474E5520 		.ascii	"GNU C11 5.4.1 20160609 (release) [ARM/embedded-5-br"
+ 1145      43313120 
+ 1145      352E342E 
+ 1145      31203230 
+ 1145      31363036 
+ 1146 00d9 616E6368 		.ascii	"anch revision 237715] -mcpu=cortex-m3 -mthumb -g -O"
+ 1146      20726576 
+ 1146      6973696F 
+ 1146      6E203233 
+ 1146      37373135 
+ 1147 010c 67202D66 		.ascii	"g -ffunction-sections -ffat-lto-objects\000"
+ 1147      66756E63 
+ 1147      74696F6E 
+ 1147      2D736563 
+ 1147      74696F6E 
+ 1148              	.LASF14:
+ 1149 0134 696E7431 		.ascii	"int16\000"
+ 1149      3600
+ 1150              	.LASF6:
+ 1151 013a 6C6F6E67 		.ascii	"long unsigned int\000"
+ 1151      20756E73 
+ 1151      69676E65 
+ 1151      6420696E 
+ 1151      7400
+ 1152              	.LASF4:
+ 1153 014c 73686F72 		.ascii	"short unsigned int\000"
+ 1153      7420756E 
+ 1153      7369676E 
+ 1153      65642069 
+ 1153      6E7400
+ 1154              	.LASF21:
+ 1155 015f 49544D5F 		.ascii	"ITM_RxBuffer\000"
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 24
+
+
+ 1155      52784275 
+ 1155      66666572 
+ 1155      00
+ 1156              	.LASF36:
+ 1157 016c 4144435F 		.ascii	"ADC_SAR_CountsTo_Volts\000"
+ 1157      5341525F 
+ 1157      436F756E 
+ 1157      7473546F 
+ 1157      5F566F6C 
+ 1158              	.LASF0:
+ 1159 0183 646F7562 		.ascii	"double\000"
+ 1159      6C6500
+ 1160              	.LASF13:
+ 1161 018a 75696E74 		.ascii	"uint16\000"
+ 1161      313600
+ 1162              	.LASF24:
+ 1163 0191 73686166 		.ascii	"shaft_speed\000"
+ 1163      745F7370 
+ 1163      65656400 
+ 1164              	.LASF9:
+ 1165 019d 756E7369 		.ascii	"unsigned int\000"
+ 1165      676E6564 
+ 1165      20696E74 
+ 1165      00
+ 1166              	.LASF33:
+ 1167 01aa 4144435F 		.ascii	"ADC_SAR_Start\000"
+ 1167      5341525F 
+ 1167      53746172 
+ 1167      7400
+ 1168              	.LASF19:
+ 1169 01b8 696E6974 		.ascii	"init_motor\000"
+ 1169      5F6D6F74 
+ 1169      6F7200
+ 1170              	.LASF17:
+ 1171 01c3 6C6F6E67 		.ascii	"long double\000"
+ 1171      20646F75 
+ 1171      626C6500 
+ 1172              	.LASF18:
+ 1173 01cf 73697A65 		.ascii	"sizetype\000"
+ 1173      74797065 
+ 1173      00
+ 1174              	.LASF40:
+ 1175 01d8 6D6F746F 		.ascii	"motor\000"
+ 1175      7200
+ 1176              	.LASF16:
+ 1177 01de 63686172 		.ascii	"char\000"
+ 1177      00
+ 1178              	.LASF28:
+ 1179 01e3 56444143 		.ascii	"VDAC_SetValue\000"
+ 1179      5F536574 
+ 1179      56616C75 
+ 1179      6500
+ 1180              	.LASF11:
+ 1181 01f1 696E7433 		.ascii	"int32_t\000"
+ 1181      325F7400 
+ 1182              	.LASF3:
+ 1183 01f9 73686F72 		.ascii	"short int\000"
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccwZcsOH.s 			page 25
+
+
+ 1183      7420696E 
+ 1183      7400
+ 1184              	.LASF12:
+ 1185 0203 75696E74 		.ascii	"uint8\000"
+ 1185      3800
+ 1186              	.LASF32:
+ 1187 0209 54494D45 		.ascii	"TIMER_WritePeriod\000"
+ 1187      525F5772 
+ 1187      69746550 
+ 1187      6572696F 
+ 1187      6400
+ 1188              	.LASF5:
+ 1189 021b 6C6F6E67 		.ascii	"long int\000"
+ 1189      20696E74 
+ 1189      00
+ 1190              	.LASF39:
+ 1191 0224 433A5C54 		.ascii	"C:\\TEMP\\DesignTestStudentPack\\psocSection\\psoc_"
+ 1191      454D505C 
+ 1191      44657369 
+ 1191      676E5465 
+ 1191      73745374 
+ 1192 0253 64657369 		.ascii	"design_test\\PSoC_motor_model_measurements.cydsn\000"
+ 1192      676E5F74 
+ 1192      6573745C 
+ 1192      50536F43 
+ 1192      5F6D6F74 
+ 1193              	.LASF25:
+ 1194 0283 666C6167 		.ascii	"flag_ts\000"
+ 1194      5F747300 
+ 1195              	.LASF1:
+ 1196 028b 7369676E 		.ascii	"signed char\000"
+ 1196      65642063 
+ 1196      68617200 
+ 1197              	.LASF35:
+ 1198 0297 4144435F 		.ascii	"ADC_SAR_GetResult16\000"
+ 1198      5341525F 
+ 1198      47657452 
+ 1198      6573756C 
+ 1198      74313600 
+ 1199              	.LASF27:
+ 1200 02ab 56444143 		.ascii	"VDAC_Start\000"
+ 1200      5F537461 
+ 1200      727400
+ 1201              		.ident	"GCC: (GNU Tools for ARM Embedded Processors) 5.4.1 20160609 (release) [ARM/embedded-5-bran

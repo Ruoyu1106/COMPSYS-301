@@ -1,0 +1,8 @@
+C:\Users\npat025\Dropbox (Uni of Auckland)\CS301\2022\design test\DesignTestStudentPack\psocSection\psoc_design_test\PSoC_Design.cydsn\PSoC_Design.cyprj|08519cae-0eea-45e8-81f7-2d93166a92f6
+C:\Program Files (x86)\Cypress\PSoC Creator\4.4\PSoC Creator\psoc\content\default\CyAnnotationLibrary\CyAnnotationLibrary.cylib\CyAnnotationLibrary.cyprj|77a58a58-98aa-4829-bc51-7e2e35cfe2c4
+C:\Users\npat025\Documents\PSoC Creator\4.4\Downloads ( 4.4).cylib\Downloads ( 4.4).cyprj|2d1f94d1-3fb7-4773-a0c5-64a4a69f0698
+C:\Users\npat025\Documents\PSoC Creator\4.2\Downloads ( 4.2).cylib\Downloads ( 4.2).cyprj|607168f8-7fc9-4a45-9f10-1fc95b3f18eb
+C:\Program Files (x86)\Cypress\PSoC Creator\4.4\PSoC Creator\psoc\content\cycomponentlibraryupdates\CyComponentLibraryUpdates.cylib\CyComponentLibraryUpdates.cyprj|f2cc3d66-5e63-46db-84fc-ee680fe77403
+C:\Program Files (x86)\Cypress\PSoC Creator\4.4\PSoC Creator\psoc\content\cycomponentlibrary\CyComponentLibrary.cylib\CyComponentLibrary.cyprj|f5151b69-cb6d-4377-a77e-590fbe594a18
+C:\Program Files (x86)\Cypress\PSoC Creator\4.4\PSoC Creator\psoc\content\cyprimitives\CyPrimitives.cylib\CyPrimitives.cyprj|86907aae-f345-4945-9cbe-0f6754d1b8b1
+C:\Users\npat025\Dropbox (Uni of Auckland)\CS301\2022\design test\DesignTestStudentPack\psocSection\psoc_design_test\PSoC_motor_model_measurements.cydsn\PSoC_motor_model_measurements.cyprj|5e1fc123-d886-4781-afff-026b9defdba1

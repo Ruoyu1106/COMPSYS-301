@@ -1,0 +1,1867 @@
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 1
+
+
+   1              		.syntax unified
+   2              		.cpu cortex-m3
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.thumb
+  14              		.syntax unified
+  15              		.file	"usb_uart.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.text.usbPutString,"ax",%progbits
+  20              		.align	2
+  21              		.global	usbPutString
+  22              		.thumb
+  23              		.thumb_func
+  24              		.type	usbPutString, %function
+  25              	usbPutString:
+  26              	.LFB64:
+  27              		.file 1 "usb_uart.c"
+   1:usb_uart.c    **** /* ========================================
+   2:usb_uart.c    ****  *
+   3:usb_uart.c    ****  * Copyright YOUR COMPANY, THE YEAR
+   4:usb_uart.c    ****  * All Rights Reserved
+   5:usb_uart.c    ****  * UNPUBLISHED, LICENSED SOFTWARE.
+   6:usb_uart.c    ****  *
+   7:usb_uart.c    ****  * CONFIDENTIAL AND PROPRIETARY INFORMATION
+   8:usb_uart.c    ****  * WHICH IS THE PROPERTY OF your company.
+   9:usb_uart.c    ****  *
+  10:usb_uart.c    ****  * ========================================
+  11:usb_uart.c    **** */
+  12:usb_uart.c    **** 
+  13:usb_uart.c    **** #include "constants.h"
+  14:usb_uart.c    **** 
+  15:usb_uart.c    **** #include <project.h>
+  16:usb_uart.c    **** #include <stdio.h>
+  17:usb_uart.c    **** #include <stdlib.h>
+  18:usb_uart.c    **** #include "usb_uart.h"
+  19:usb_uart.c    **** //============================================
+  20:usb_uart.c    **** void usbPutString(char *s);
+  21:usb_uart.c    **** void usbPutChar(char c);
+  22:usb_uart.c    **** void usbPutInt16(int i16);
+  23:usb_uart.c    **** void usbPutFloat(float f);
+  24:usb_uart.c    **** void handle_rx_binary();
+  25:usb_uart.c    **** void handle_rx_ascii();
+  26:usb_uart.c    **** void handle_usb();
+  27:usb_uart.c    **** //============================================
+  28:usb_uart.c    **** extern uint8 flag_KB_string;
+  29:usb_uart.c    **** extern char displaystring[USB_BUF_SIZE];
+  30:usb_uart.c    **** extern char line[USB_BUF_SIZE], entry[USB_BUF_SIZE];
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 2
+
+
+  31:usb_uart.c    **** extern char usbBuffer[USB_BUF_SIZE], entry[USB_BUF_SIZE];
+  32:usb_uart.c    **** //============================================
+  33:usb_uart.c    **** 
+  34:usb_uart.c    **** 
+  35:usb_uart.c    **** void usbPutString(char *s)
+  36:usb_uart.c    **** {
+  28              		.loc 1 36 0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              	.LVL0:
+  33 0000 10B5     		push	{r4, lr}
+  34              		.cfi_def_cfa_offset 8
+  35              		.cfi_offset 4, -8
+  36              		.cfi_offset 14, -4
+  37 0002 0446     		mov	r4, r0
+  38              	.LVL1:
+  39              	.L2:
+  40              	.LBB2:
+  37:usb_uart.c    **** // !! Assumes that *s is a string with allocated space >=64 chars     
+  38:usb_uart.c    **** //  Since USB implementation retricts data packets to 64 chars, this function truncates the
+  39:usb_uart.c    **** //  length to 62 char (63rd char is a '!')
+  40:usb_uart.c    ****     
+  41:usb_uart.c    ****     while (USBUART_CDCIsReady() == 0);
+  41              		.loc 1 41 0 discriminator 1
+  42 0004 FFF7FEFF 		bl	USBUART_CDCIsReady
+  43              	.LVL2:
+  44 0008 0028     		cmp	r0, #0
+  45 000a FBD0     		beq	.L2
+  46              	.LBE2:
+  42:usb_uart.c    ****     s[63]='\0';
+  47              		.loc 1 42 0
+  48 000c 0023     		movs	r3, #0
+  49 000e 84F83F30 		strb	r3, [r4, #63]
+  43:usb_uart.c    ****     s[62]='!';
+  50              		.loc 1 43 0
+  51 0012 2123     		movs	r3, #33
+  52 0014 84F83E30 		strb	r3, [r4, #62]
+  44:usb_uart.c    ****     USBUART_PutData((uint8*)s,strlen(s));
+  53              		.loc 1 44 0
+  54 0018 2046     		mov	r0, r4
+  55 001a FFF7FEFF 		bl	strlen
+  56              	.LVL3:
+  57 001e 0146     		mov	r1, r0
+  58 0020 2046     		mov	r0, r4
+  59 0022 FFF7FEFF 		bl	USBUART_PutData
+  60              	.LVL4:
+  61 0026 10BD     		pop	{r4, pc}
+  62              		.cfi_endproc
+  63              	.LFE64:
+  64              		.size	usbPutString, .-usbPutString
+  65              		.section	.text.usbPutInt16,"ax",%progbits
+  66              		.align	2
+  67              		.global	usbPutInt16
+  68              		.thumb
+  69              		.thumb_func
+  70              		.type	usbPutInt16, %function
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 3
+
+
+  71              	usbPutInt16:
+  72              	.LFB65:
+  45:usb_uart.c    **** }
+  46:usb_uart.c    **** void usbPutInt16(int i16)
+  47:usb_uart.c    **** {
+  73              		.loc 1 47 0
+  74              		.cfi_startproc
+  75              		@ args = 0, pretend = 0, frame = 64
+  76              		@ frame_needed = 0, uses_anonymous_args = 0
+  77              	.LVL5:
+  78 0000 00B5     		push	{lr}
+  79              		.cfi_def_cfa_offset 4
+  80              		.cfi_offset 14, -4
+  81 0002 91B0     		sub	sp, sp, #68
+  82              		.cfi_def_cfa_offset 72
+  48:usb_uart.c    **** // !! Assumes that *s is a string with allocated space >=64 chars     
+  49:usb_uart.c    **** //  Since USB implementation retricts data packets to 64 chars, this function truncates the
+  50:usb_uart.c    **** //  length to 62 char (63rd char is a '!')
+  51:usb_uart.c    ****     char s[USB_BUF_SIZE];
+  52:usb_uart.c    ****     sprintf(s, "%d", i16);
+  83              		.loc 1 52 0
+  84 0004 0246     		mov	r2, r0
+  85 0006 0C49     		ldr	r1, .L7
+  86 0008 6846     		mov	r0, sp
+  87              	.LVL6:
+  88 000a FFF7FEFF 		bl	sprintf
+  89              	.LVL7:
+  90              	.L5:
+  91              	.LBB3:
+  53:usb_uart.c    ****     
+  54:usb_uart.c    ****     while (USBUART_CDCIsReady() == 0);
+  92              		.loc 1 54 0 discriminator 1
+  93 000e FFF7FEFF 		bl	USBUART_CDCIsReady
+  94              	.LVL8:
+  95 0012 0028     		cmp	r0, #0
+  96 0014 FBD0     		beq	.L5
+  97              	.LBE3:
+  55:usb_uart.c    ****     s[63]='\0';
+  98              		.loc 1 55 0
+  99 0016 0023     		movs	r3, #0
+ 100 0018 8DF83F30 		strb	r3, [sp, #63]
+  56:usb_uart.c    ****     s[62]='!';
+ 101              		.loc 1 56 0
+ 102 001c 2123     		movs	r3, #33
+ 103 001e 8DF83E30 		strb	r3, [sp, #62]
+  57:usb_uart.c    ****     USBUART_PutData((uint8*)s,strlen(s));
+ 104              		.loc 1 57 0
+ 105 0022 6846     		mov	r0, sp
+ 106 0024 FFF7FEFF 		bl	strlen
+ 107              	.LVL9:
+ 108 0028 0146     		mov	r1, r0
+ 109 002a 6846     		mov	r0, sp
+ 110 002c FFF7FEFF 		bl	USBUART_PutData
+ 111              	.LVL10:
+  58:usb_uart.c    **** }
+ 112              		.loc 1 58 0
+ 113 0030 11B0     		add	sp, sp, #68
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 4
+
+
+ 114              		.cfi_def_cfa_offset 4
+ 115              		@ sp needed
+ 116 0032 5DF804FB 		ldr	pc, [sp], #4
+ 117              	.L8:
+ 118 0036 00BF     		.align	2
+ 119              	.L7:
+ 120 0038 00000000 		.word	.LC0
+ 121              		.cfi_endproc
+ 122              	.LFE65:
+ 123              		.size	usbPutInt16, .-usbPutInt16
+ 124              		.global	__aeabi_f2d
+ 125              		.section	.text.usbPutFloat,"ax",%progbits
+ 126              		.align	2
+ 127              		.global	usbPutFloat
+ 128              		.thumb
+ 129              		.thumb_func
+ 130              		.type	usbPutFloat, %function
+ 131              	usbPutFloat:
+ 132              	.LFB66:
+  59:usb_uart.c    **** void usbPutFloat(float f)
+  60:usb_uart.c    **** {
+ 133              		.loc 1 60 0
+ 134              		.cfi_startproc
+ 135              		@ args = 0, pretend = 0, frame = 64
+ 136              		@ frame_needed = 0, uses_anonymous_args = 0
+ 137              	.LVL11:
+ 138 0000 00B5     		push	{lr}
+ 139              		.cfi_def_cfa_offset 4
+ 140              		.cfi_offset 14, -4
+ 141 0002 91B0     		sub	sp, sp, #68
+ 142              		.cfi_def_cfa_offset 72
+  61:usb_uart.c    **** // !! Assumes that *s is a string with allocated space >=64 chars     
+  62:usb_uart.c    **** //  Since USB implementation retricts data packets to 64 chars, this function truncates the
+  63:usb_uart.c    **** //  length to 62 char (63rd char is a '!')
+  64:usb_uart.c    ****     char s[USB_BUF_SIZE];
+  65:usb_uart.c    ****     sprintf(s, "%g", f);
+ 143              		.loc 1 65 0
+ 144 0004 FFF7FEFF 		bl	__aeabi_f2d
+ 145              	.LVL12:
+ 146 0008 0246     		mov	r2, r0
+ 147 000a 0B46     		mov	r3, r1
+ 148 000c 0849     		ldr	r1, .L12
+ 149 000e 6846     		mov	r0, sp
+ 150 0010 FFF7FEFF 		bl	sprintf
+ 151              	.LVL13:
+ 152              	.L10:
+ 153              	.LBB4:
+  66:usb_uart.c    ****     
+  67:usb_uart.c    ****     while (USBUART_CDCIsReady() == 0);
+ 154              		.loc 1 67 0 discriminator 1
+ 155 0014 FFF7FEFF 		bl	USBUART_CDCIsReady
+ 156              	.LVL14:
+ 157 0018 0028     		cmp	r0, #0
+ 158 001a FBD0     		beq	.L10
+ 159              	.LBE4:
+  68:usb_uart.c    **** //    s[63]='\0';
+  69:usb_uart.c    **** //    s[62]='!';
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 5
+
+
+  70:usb_uart.c    ****     USBUART_PutData((uint8*)s,strlen(s));
+ 160              		.loc 1 70 0
+ 161 001c 6846     		mov	r0, sp
+ 162 001e FFF7FEFF 		bl	strlen
+ 163              	.LVL15:
+ 164 0022 0146     		mov	r1, r0
+ 165 0024 6846     		mov	r0, sp
+ 166 0026 FFF7FEFF 		bl	USBUART_PutData
+ 167              	.LVL16:
+  71:usb_uart.c    **** }
+ 168              		.loc 1 71 0
+ 169 002a 11B0     		add	sp, sp, #68
+ 170              		.cfi_def_cfa_offset 4
+ 171              		@ sp needed
+ 172 002c 5DF804FB 		ldr	pc, [sp], #4
+ 173              	.L13:
+ 174              		.align	2
+ 175              	.L12:
+ 176 0030 04000000 		.word	.LC1
+ 177              		.cfi_endproc
+ 178              	.LFE66:
+ 179              		.size	usbPutFloat, .-usbPutFloat
+ 180              		.section	.text.usbPutChar,"ax",%progbits
+ 181              		.align	2
+ 182              		.global	usbPutChar
+ 183              		.thumb
+ 184              		.thumb_func
+ 185              		.type	usbPutChar, %function
+ 186              	usbPutChar:
+ 187              	.LFB67:
+  72:usb_uart.c    **** //* ========================================
+  73:usb_uart.c    **** void usbPutChar(char c)
+  74:usb_uart.c    **** {
+ 188              		.loc 1 74 0
+ 189              		.cfi_startproc
+ 190              		@ args = 0, pretend = 0, frame = 0
+ 191              		@ frame_needed = 0, uses_anonymous_args = 0
+ 192              	.LVL17:
+ 193 0000 10B5     		push	{r4, lr}
+ 194              		.cfi_def_cfa_offset 8
+ 195              		.cfi_offset 4, -8
+ 196              		.cfi_offset 14, -4
+ 197 0002 0446     		mov	r4, r0
+ 198              	.LVL18:
+ 199              	.L15:
+ 200              	.LBB5:
+  75:usb_uart.c    ****     while (USBUART_CDCIsReady() == 0);
+ 201              		.loc 1 75 0 discriminator 1
+ 202 0004 FFF7FEFF 		bl	USBUART_CDCIsReady
+ 203              	.LVL19:
+ 204 0008 0028     		cmp	r0, #0
+ 205 000a FBD0     		beq	.L15
+ 206              	.LBE5:
+  76:usb_uart.c    ****     USBUART_PutChar(c);
+ 207              		.loc 1 76 0
+ 208 000c 2046     		mov	r0, r4
+ 209 000e FFF7FEFF 		bl	USBUART_PutChar
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 6
+
+
+ 210              	.LVL20:
+ 211 0012 10BD     		pop	{r4, pc}
+ 212              		.cfi_endproc
+ 213              	.LFE67:
+ 214              		.size	usbPutChar, .-usbPutChar
+ 215              		.section	.text.handle_usb,"ax",%progbits
+ 216              		.align	2
+ 217              		.global	handle_usb
+ 218              		.thumb
+ 219              		.thumb_func
+ 220              		.type	handle_usb, %function
+ 221              	handle_usb:
+ 222              	.LFB68:
+  77:usb_uart.c    **** }
+  78:usb_uart.c    **** //* ========================================
+  79:usb_uart.c    **** void handle_usb()
+  80:usb_uart.c    **** {
+ 223              		.loc 1 80 0
+ 224              		.cfi_startproc
+ 225              		@ args = 0, pretend = 0, frame = 0
+ 226              		@ frame_needed = 0, uses_anonymous_args = 0
+ 227 0000 38B5     		push	{r3, r4, r5, lr}
+ 228              		.cfi_def_cfa_offset 16
+ 229              		.cfi_offset 3, -16
+ 230              		.cfi_offset 4, -12
+ 231              		.cfi_offset 5, -8
+ 232              		.cfi_offset 14, -4
+  81:usb_uart.c    ****     
+  82:usb_uart.c    ****     // handles input at terminal, echos it back to the terminal
+  83:usb_uart.c    ****     // turn echo OFF, key emulation: only CR
+  84:usb_uart.c    ****     // entered string is made available in 'line' and 'flag_KB_string' is set
+  85:usb_uart.c    ****     
+  86:usb_uart.c    ****     static uint8 usbStarted = FALSE;
+  87:usb_uart.c    ****     static uint16 usbBufCount = 0;
+  88:usb_uart.c    ****     uint8 c; 
+  89:usb_uart.c    ****     
+  90:usb_uart.c    **** 
+  91:usb_uart.c    ****     if (!usbStarted)
+ 233              		.loc 1 91 0
+ 234 0002 1F4B     		ldr	r3, .L26
+ 235 0004 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 236 0006 4BB9     		cbnz	r3, .L18
+ 237              	.LBB6:
+  92:usb_uart.c    ****     {
+  93:usb_uart.c    ****         if (USBUART_GetConfiguration())
+ 238              		.loc 1 93 0
+ 239 0008 FFF7FEFF 		bl	USBUART_GetConfiguration
+ 240              	.LVL21:
+ 241 000c 0028     		cmp	r0, #0
+ 242 000e 35D0     		beq	.L17
+ 243              	.LBB7:
+  94:usb_uart.c    ****         {
+  95:usb_uart.c    ****             USBUART_CDC_Init();
+ 244              		.loc 1 95 0
+ 245 0010 FFF7FEFF 		bl	USBUART_CDC_Init
+ 246              	.LVL22:
+  96:usb_uart.c    ****             usbStarted = TRUE;
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 7
+
+
+ 247              		.loc 1 96 0
+ 248 0014 0122     		movs	r2, #1
+ 249 0016 1A4B     		ldr	r3, .L26
+ 250 0018 1A70     		strb	r2, [r3]
+ 251 001a 38BD     		pop	{r3, r4, r5, pc}
+ 252              	.L18:
+ 253              	.LBE7:
+ 254              	.LBE6:
+ 255              	.LBB8:
+  97:usb_uart.c    ****         }
+  98:usb_uart.c    ****     }
+  99:usb_uart.c    ****     else
+ 100:usb_uart.c    ****     {
+ 101:usb_uart.c    ****         if (USBUART_DataIsReady() != 0)
+ 256              		.loc 1 101 0
+ 257 001c FFF7FEFF 		bl	USBUART_DataIsReady
+ 258              	.LVL23:
+ 259 0020 60B3     		cbz	r0, .L17
+ 260              	.LBB9:
+ 102:usb_uart.c    ****         {  
+ 103:usb_uart.c    ****             c = USBUART_GetChar();
+ 261              		.loc 1 103 0
+ 262 0022 FFF7FEFF 		bl	USBUART_GetChar
+ 263              	.LVL24:
+ 264 0026 C0B2     		uxtb	r0, r0
+ 265              	.LVL25:
+ 104:usb_uart.c    **** //            if ((c == 13) || (c == 10))
+ 105:usb_uart.c    ****             if ((c == 13) || (c == 10) || (c == '\0'))
+ 266              		.loc 1 105 0
+ 267 0028 0D28     		cmp	r0, #13
+ 268 002a 02D0     		beq	.L20
+ 269              		.loc 1 105 0 is_stmt 0 discriminator 1
+ 270 002c 0A28     		cmp	r0, #10
+ 271 002e 00D0     		beq	.L20
+ 272              		.loc 1 105 0 discriminator 2
+ 273 0030 60B9     		cbnz	r0, .L21
+ 274              	.L20:
+ 106:usb_uart.c    ****             {   
+ 107:usb_uart.c    ****                 entry[usbBufCount]= '\0';
+ 275              		.loc 1 107 0 is_stmt 1
+ 276 0032 134C     		ldr	r4, .L26
+ 277 0034 6388     		ldrh	r3, [r4, #2]
+ 278 0036 1349     		ldr	r1, .L26+4
+ 279 0038 0025     		movs	r5, #0
+ 280 003a CD54     		strb	r5, [r1, r3]
+ 108:usb_uart.c    ****                 strcpy(line,entry);
+ 281              		.loc 1 108 0
+ 282 003c 1248     		ldr	r0, .L26+8
+ 283              	.LVL26:
+ 284 003e FFF7FEFF 		bl	strcpy
+ 285              	.LVL27:
+ 109:usb_uart.c    ****                 usbBufCount = 0;
+ 286              		.loc 1 109 0
+ 287 0042 6580     		strh	r5, [r4, #2]	@ movhi
+ 110:usb_uart.c    ****                 flag_KB_string = 1;
+ 288              		.loc 1 110 0
+ 289 0044 0122     		movs	r2, #1
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 8
+
+
+ 290 0046 114B     		ldr	r3, .L26+12
+ 291 0048 1A70     		strb	r2, [r3]
+ 292 004a 38BD     		pop	{r3, r4, r5, pc}
+ 293              	.LVL28:
+ 294              	.L21:
+ 111:usb_uart.c    ****             }   
+ 112:usb_uart.c    ****             else
+ 113:usb_uart.c    ****             {
+ 114:usb_uart.c    ****                 if (((c == CHAR_BACKSP) || (c == CHAR_DEL) ) && (usbBufCount > 0) )
+ 295              		.loc 1 114 0
+ 296 004c 0828     		cmp	r0, #8
+ 297 004e 01D0     		beq	.L22
+ 298              		.loc 1 114 0 is_stmt 0 discriminator 2
+ 299 0050 7F28     		cmp	r0, #127
+ 300 0052 06D1     		bne	.L23
+ 301              	.L22:
+ 302              		.loc 1 114 0 discriminator 3
+ 303 0054 0A4B     		ldr	r3, .L26
+ 304 0056 5B88     		ldrh	r3, [r3, #2]
+ 305 0058 1BB1     		cbz	r3, .L23
+ 115:usb_uart.c    ****                     usbBufCount--;
+ 306              		.loc 1 115 0 is_stmt 1
+ 307 005a 013B     		subs	r3, r3, #1
+ 308 005c 084A     		ldr	r2, .L26
+ 309 005e 5380     		strh	r3, [r2, #2]	@ movhi
+ 310 0060 38BD     		pop	{r3, r4, r5, pc}
+ 311              	.L23:
+ 116:usb_uart.c    ****                 else
+ 117:usb_uart.c    ****                 {
+ 118:usb_uart.c    ****                     if (usbBufCount >= (USB_BUF_SIZE-1) )
+ 312              		.loc 1 118 0
+ 313 0062 074B     		ldr	r3, .L26
+ 314 0064 5B88     		ldrh	r3, [r3, #2]
+ 315 0066 3E2B     		cmp	r3, #62
+ 316 0068 03D9     		bls	.L24
+ 317              	.LBB10:
+ 119:usb_uart.c    ****                        USBUART_PutChar('!');        
+ 318              		.loc 1 119 0
+ 319 006a 2120     		movs	r0, #33
+ 320              	.LVL29:
+ 321 006c FFF7FEFF 		bl	USBUART_PutChar
+ 322              	.LVL30:
+ 323              	.LBE10:
+ 324 0070 38BD     		pop	{r3, r4, r5, pc}
+ 325              	.LVL31:
+ 326              	.L24:
+ 120:usb_uart.c    ****                     else
+ 121:usb_uart.c    ****                         entry[usbBufCount++] = c; 
+ 327              		.loc 1 121 0
+ 328 0072 591C     		adds	r1, r3, #1
+ 329 0074 024A     		ldr	r2, .L26
+ 330 0076 5180     		strh	r1, [r2, #2]	@ movhi
+ 331 0078 024A     		ldr	r2, .L26+4
+ 332 007a D054     		strb	r0, [r2, r3]
+ 333              	.LVL32:
+ 334              	.L17:
+ 335 007c 38BD     		pop	{r3, r4, r5, pc}
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 9
+
+
+ 336              	.L27:
+ 337 007e 00BF     		.align	2
+ 338              	.L26:
+ 339 0080 00000000 		.word	.LANCHOR0
+ 340 0084 00000000 		.word	entry
+ 341 0088 00000000 		.word	line
+ 342 008c 00000000 		.word	flag_KB_string
+ 343              	.LBE9:
+ 344              	.LBE8:
+ 345              		.cfi_endproc
+ 346              	.LFE68:
+ 347              		.size	handle_usb, .-handle_usb
+ 348              		.section	.rodata.str1.4,"aMS",%progbits,1
+ 349              		.align	2
+ 350              	.LC0:
+ 351 0000 256400   		.ascii	"%d\000"
+ 352 0003 00       		.space	1
+ 353              	.LC1:
+ 354 0004 256700   		.ascii	"%g\000"
+ 355              		.bss
+ 356              		.align	1
+ 357              		.set	.LANCHOR0,. + 0
+ 358              		.type	usbStarted.7279, %object
+ 359              		.size	usbStarted.7279, 1
+ 360              	usbStarted.7279:
+ 361 0000 00       		.space	1
+ 362 0001 00       		.space	1
+ 363              		.type	usbBufCount.7280, %object
+ 364              		.size	usbBufCount.7280, 2
+ 365              	usbBufCount.7280:
+ 366 0002 0000     		.space	2
+ 367              		.text
+ 368              	.Letext0:
+ 369              		.file 2 "c:\\program files (x86)\\cypress\\psoc creator\\4.4\\psoc creator\\import\\gnu\\arm\\5.4.
+ 370              		.file 3 "c:\\program files (x86)\\cypress\\psoc creator\\4.4\\psoc creator\\import\\gnu\\arm\\5.4.
+ 371              		.file 4 "Generated_Source\\PSoC5/cytypes.h"
+ 372              		.file 5 "Generated_Source\\PSoC5/core_cm3.h"
+ 373              		.file 6 "c:\\program files (x86)\\cypress\\psoc creator\\4.4\\psoc creator\\import\\gnu\\arm\\5.4.
+ 374              		.file 7 "c:\\program files (x86)\\cypress\\psoc creator\\4.4\\psoc creator\\import\\gnu\\arm\\5.4.
+ 375              		.section	.debug_info,"",%progbits
+ 376              	.Ldebug_info0:
+ 377 0000 D1040000 		.4byte	0x4d1
+ 378 0004 0400     		.2byte	0x4
+ 379 0006 00000000 		.4byte	.Ldebug_abbrev0
+ 380 000a 04       		.byte	0x4
+ 381 000b 01       		.uleb128 0x1
+ 382 000c 7A000000 		.4byte	.LASF38
+ 383 0010 0C       		.byte	0xc
+ 384 0011 E9010000 		.4byte	.LASF39
+ 385 0015 5C020000 		.4byte	.LASF40
+ 386 0019 00000000 		.4byte	.Ldebug_ranges0+0
+ 387 001d 00000000 		.4byte	0
+ 388 0021 00000000 		.4byte	.Ldebug_line0
+ 389 0025 02       		.uleb128 0x2
+ 390 0026 04       		.byte	0x4
+ 391 0027 04       		.byte	0x4
+ 392 0028 66000000 		.4byte	.LASF0
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 10
+
+
+ 393 002c 02       		.uleb128 0x2
+ 394 002d 01       		.byte	0x1
+ 395 002e 06       		.byte	0x6
+ 396 002f 50020000 		.4byte	.LASF1
+ 397 0033 02       		.uleb128 0x2
+ 398 0034 01       		.byte	0x1
+ 399 0035 08       		.byte	0x8
+ 400 0036 6C000000 		.4byte	.LASF2
+ 401 003a 02       		.uleb128 0x2
+ 402 003b 02       		.byte	0x2
+ 403 003c 05       		.byte	0x5
+ 404 003d 20020000 		.4byte	.LASF3
+ 405 0041 02       		.uleb128 0x2
+ 406 0042 02       		.byte	0x2
+ 407 0043 07       		.byte	0x7
+ 408 0044 21010000 		.4byte	.LASF4
+ 409 0048 03       		.uleb128 0x3
+ 410 0049 00000000 		.4byte	.LASF10
+ 411 004d 02       		.byte	0x2
+ 412 004e 3F       		.byte	0x3f
+ 413 004f 53000000 		.4byte	0x53
+ 414 0053 02       		.uleb128 0x2
+ 415 0054 04       		.byte	0x4
+ 416 0055 05       		.byte	0x5
+ 417 0056 3B020000 		.4byte	.LASF5
+ 418 005a 02       		.uleb128 0x2
+ 419 005b 04       		.byte	0x4
+ 420 005c 07       		.byte	0x7
+ 421 005d 0F010000 		.4byte	.LASF6
+ 422 0061 02       		.uleb128 0x2
+ 423 0062 08       		.byte	0x8
+ 424 0063 05       		.byte	0x5
+ 425 0064 FD010000 		.4byte	.LASF7
+ 426 0068 02       		.uleb128 0x2
+ 427 0069 08       		.byte	0x8
+ 428 006a 07       		.byte	0x7
+ 429 006b 8E010000 		.4byte	.LASF8
+ 430 006f 04       		.uleb128 0x4
+ 431 0070 04       		.byte	0x4
+ 432 0071 05       		.byte	0x5
+ 433 0072 696E7400 		.ascii	"int\000"
+ 434 0076 02       		.uleb128 0x2
+ 435 0077 04       		.byte	0x4
+ 436 0078 07       		.byte	0x7
+ 437 0079 17000000 		.4byte	.LASF9
+ 438 007d 03       		.uleb128 0x3
+ 439 007e E1010000 		.4byte	.LASF11
+ 440 0082 03       		.byte	0x3
+ 441 0083 2C       		.byte	0x2c
+ 442 0084 48000000 		.4byte	0x48
+ 443 0088 05       		.uleb128 0x5
+ 444 0089 2A020000 		.4byte	.LASF12
+ 445 008d 04       		.byte	0x4
+ 446 008e E801     		.2byte	0x1e8
+ 447 0090 33000000 		.4byte	0x33
+ 448 0094 05       		.uleb128 0x5
+ 449 0095 53010000 		.4byte	.LASF13
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 11
+
+
+ 450 0099 04       		.byte	0x4
+ 451 009a E901     		.2byte	0x1e9
+ 452 009c 41000000 		.4byte	0x41
+ 453 00a0 02       		.uleb128 0x2
+ 454 00a1 08       		.byte	0x8
+ 455 00a2 04       		.byte	0x4
+ 456 00a3 4C010000 		.4byte	.LASF14
+ 457 00a7 02       		.uleb128 0x2
+ 458 00a8 01       		.byte	0x1
+ 459 00a9 08       		.byte	0x8
+ 460 00aa 0B020000 		.4byte	.LASF15
+ 461 00ae 02       		.uleb128 0x2
+ 462 00af 08       		.byte	0x8
+ 463 00b0 04       		.byte	0x4
+ 464 00b1 44020000 		.4byte	.LASF16
+ 465 00b5 02       		.uleb128 0x2
+ 466 00b6 04       		.byte	0x4
+ 467 00b7 07       		.byte	0x7
+ 468 00b8 F4010000 		.4byte	.LASF17
+ 469 00bc 06       		.uleb128 0x6
+ 470 00bd 04       		.byte	0x4
+ 471 00be A7000000 		.4byte	0xa7
+ 472 00c2 07       		.uleb128 0x7
+ 473 00c3 0A000000 		.4byte	.LASF20
+ 474 00c7 01       		.byte	0x1
+ 475 00c8 23       		.byte	0x23
+ 476 00c9 00000000 		.4byte	.LFB64
+ 477 00cd 28000000 		.4byte	.LFE64-.LFB64
+ 478 00d1 01       		.uleb128 0x1
+ 479 00d2 9C       		.byte	0x9c
+ 480 00d3 42010000 		.4byte	0x142
+ 481 00d7 08       		.uleb128 0x8
+ 482 00d8 7300     		.ascii	"s\000"
+ 483 00da 01       		.byte	0x1
+ 484 00db 23       		.byte	0x23
+ 485 00dc BC000000 		.4byte	0xbc
+ 486 00e0 00000000 		.4byte	.LLST0
+ 487 00e4 09       		.uleb128 0x9
+ 488 00e5 2A000000 		.4byte	.LASF18
+ 489 00e9 01       		.byte	0x1
+ 490 00ea 2C       		.byte	0x2c
+ 491 00eb 6F000000 		.4byte	0x6f
+ 492 00ef F5000000 		.4byte	0xf5
+ 493 00f3 0A       		.uleb128 0xa
+ 494 00f4 00       		.byte	0
+ 495 00f5 0B       		.uleb128 0xb
+ 496 00f6 04000000 		.4byte	.LBB2
+ 497 00fa 08000000 		.4byte	.LBE2-.LBB2
+ 498 00fe 1D010000 		.4byte	0x11d
+ 499 0102 09       		.uleb128 0x9
+ 500 0103 53000000 		.4byte	.LASF19
+ 501 0107 01       		.byte	0x1
+ 502 0108 29       		.byte	0x29
+ 503 0109 6F000000 		.4byte	0x6f
+ 504 010d 13010000 		.4byte	0x113
+ 505 0111 0A       		.uleb128 0xa
+ 506 0112 00       		.byte	0
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 12
+
+
+ 507 0113 0C       		.uleb128 0xc
+ 508 0114 08000000 		.4byte	.LVL2
+ 509 0118 66040000 		.4byte	0x466
+ 510 011c 00       		.byte	0
+ 511 011d 0D       		.uleb128 0xd
+ 512 011e 1E000000 		.4byte	.LVL3
+ 513 0122 71040000 		.4byte	0x471
+ 514 0126 31010000 		.4byte	0x131
+ 515 012a 0E       		.uleb128 0xe
+ 516 012b 01       		.uleb128 0x1
+ 517 012c 50       		.byte	0x50
+ 518 012d 02       		.uleb128 0x2
+ 519 012e 74       		.byte	0x74
+ 520 012f 00       		.sleb128 0
+ 521 0130 00       		.byte	0
+ 522 0131 0F       		.uleb128 0xf
+ 523 0132 26000000 		.4byte	.LVL4
+ 524 0136 7C040000 		.4byte	0x47c
+ 525 013a 0E       		.uleb128 0xe
+ 526 013b 01       		.uleb128 0x1
+ 527 013c 50       		.byte	0x50
+ 528 013d 02       		.uleb128 0x2
+ 529 013e 74       		.byte	0x74
+ 530 013f 00       		.sleb128 0
+ 531 0140 00       		.byte	0
+ 532 0141 00       		.byte	0
+ 533 0142 07       		.uleb128 0x7
+ 534 0143 D5010000 		.4byte	.LASF21
+ 535 0147 01       		.byte	0x1
+ 536 0148 2E       		.byte	0x2e
+ 537 0149 00000000 		.4byte	.LFB65
+ 538 014d 3C000000 		.4byte	.LFE65-.LFB65
+ 539 0151 01       		.uleb128 0x1
+ 540 0152 9C       		.byte	0x9c
+ 541 0153 F5010000 		.4byte	0x1f5
+ 542 0157 08       		.uleb128 0x8
+ 543 0158 69313600 		.ascii	"i16\000"
+ 544 015c 01       		.byte	0x1
+ 545 015d 2E       		.byte	0x2e
+ 546 015e 6F000000 		.4byte	0x6f
+ 547 0162 1E000000 		.4byte	.LLST1
+ 548 0166 10       		.uleb128 0x10
+ 549 0167 7300     		.ascii	"s\000"
+ 550 0169 01       		.byte	0x1
+ 551 016a 33       		.byte	0x33
+ 552 016b F5010000 		.4byte	0x1f5
+ 553 016f 03       		.uleb128 0x3
+ 554 0170 91       		.byte	0x91
+ 555 0171 B87F     		.sleb128 -72
+ 556 0173 09       		.uleb128 0x9
+ 557 0174 2A000000 		.4byte	.LASF18
+ 558 0178 01       		.byte	0x1
+ 559 0179 2C       		.byte	0x2c
+ 560 017a 6F000000 		.4byte	0x6f
+ 561 017e 84010000 		.4byte	0x184
+ 562 0182 0A       		.uleb128 0xa
+ 563 0183 00       		.byte	0
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 13
+
+
+ 564 0184 0B       		.uleb128 0xb
+ 565 0185 0E000000 		.4byte	.LBB3
+ 566 0189 08000000 		.4byte	.LBE3-.LBB3
+ 567 018d AC010000 		.4byte	0x1ac
+ 568 0191 09       		.uleb128 0x9
+ 569 0192 53000000 		.4byte	.LASF19
+ 570 0196 01       		.byte	0x1
+ 571 0197 29       		.byte	0x29
+ 572 0198 6F000000 		.4byte	0x6f
+ 573 019c A2010000 		.4byte	0x1a2
+ 574 01a0 0A       		.uleb128 0xa
+ 575 01a1 00       		.byte	0
+ 576 01a2 0C       		.uleb128 0xc
+ 577 01a3 12000000 		.4byte	.LVL8
+ 578 01a7 66040000 		.4byte	0x466
+ 579 01ab 00       		.byte	0
+ 580 01ac 0D       		.uleb128 0xd
+ 581 01ad 0E000000 		.4byte	.LVL7
+ 582 01b1 87040000 		.4byte	0x487
+ 583 01b5 D0010000 		.4byte	0x1d0
+ 584 01b9 0E       		.uleb128 0xe
+ 585 01ba 01       		.uleb128 0x1
+ 586 01bb 50       		.byte	0x50
+ 587 01bc 02       		.uleb128 0x2
+ 588 01bd 7D       		.byte	0x7d
+ 589 01be 00       		.sleb128 0
+ 590 01bf 0E       		.uleb128 0xe
+ 591 01c0 01       		.uleb128 0x1
+ 592 01c1 51       		.byte	0x51
+ 593 01c2 05       		.uleb128 0x5
+ 594 01c3 03       		.byte	0x3
+ 595 01c4 00000000 		.4byte	.LC0
+ 596 01c8 0E       		.uleb128 0xe
+ 597 01c9 01       		.uleb128 0x1
+ 598 01ca 52       		.byte	0x52
+ 599 01cb 03       		.uleb128 0x3
+ 600 01cc F3       		.byte	0xf3
+ 601 01cd 01       		.uleb128 0x1
+ 602 01ce 50       		.byte	0x50
+ 603 01cf 00       		.byte	0
+ 604 01d0 0D       		.uleb128 0xd
+ 605 01d1 28000000 		.4byte	.LVL9
+ 606 01d5 71040000 		.4byte	0x471
+ 607 01d9 E4010000 		.4byte	0x1e4
+ 608 01dd 0E       		.uleb128 0xe
+ 609 01de 01       		.uleb128 0x1
+ 610 01df 50       		.byte	0x50
+ 611 01e0 02       		.uleb128 0x2
+ 612 01e1 7D       		.byte	0x7d
+ 613 01e2 00       		.sleb128 0
+ 614 01e3 00       		.byte	0
+ 615 01e4 0F       		.uleb128 0xf
+ 616 01e5 30000000 		.4byte	.LVL10
+ 617 01e9 7C040000 		.4byte	0x47c
+ 618 01ed 0E       		.uleb128 0xe
+ 619 01ee 01       		.uleb128 0x1
+ 620 01ef 50       		.byte	0x50
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 14
+
+
+ 621 01f0 02       		.uleb128 0x2
+ 622 01f1 7D       		.byte	0x7d
+ 623 01f2 00       		.sleb128 0
+ 624 01f3 00       		.byte	0
+ 625 01f4 00       		.byte	0
+ 626 01f5 11       		.uleb128 0x11
+ 627 01f6 A7000000 		.4byte	0xa7
+ 628 01fa 05020000 		.4byte	0x205
+ 629 01fe 12       		.uleb128 0x12
+ 630 01ff B5000000 		.4byte	0xb5
+ 631 0203 3F       		.byte	0x3f
+ 632 0204 00       		.byte	0
+ 633 0205 13       		.uleb128 0x13
+ 634 0206 71010000 		.4byte	.LASF22
+ 635 020a 01       		.byte	0x1
+ 636 020b 3B       		.byte	0x3b
+ 637 020c 00000000 		.4byte	.LFB66
+ 638 0210 34000000 		.4byte	.LFE66-.LFB66
+ 639 0214 01       		.uleb128 0x1
+ 640 0215 9C       		.byte	0x9c
+ 641 0216 AF020000 		.4byte	0x2af
+ 642 021a 08       		.uleb128 0x8
+ 643 021b 6600     		.ascii	"f\000"
+ 644 021d 01       		.byte	0x1
+ 645 021e 3B       		.byte	0x3b
+ 646 021f 25000000 		.4byte	0x25
+ 647 0223 4A000000 		.4byte	.LLST2
+ 648 0227 10       		.uleb128 0x10
+ 649 0228 7300     		.ascii	"s\000"
+ 650 022a 01       		.byte	0x1
+ 651 022b 40       		.byte	0x40
+ 652 022c F5010000 		.4byte	0x1f5
+ 653 0230 03       		.uleb128 0x3
+ 654 0231 91       		.byte	0x91
+ 655 0232 B87F     		.sleb128 -72
+ 656 0234 09       		.uleb128 0x9
+ 657 0235 2A000000 		.4byte	.LASF18
+ 658 0239 01       		.byte	0x1
+ 659 023a 2C       		.byte	0x2c
+ 660 023b 6F000000 		.4byte	0x6f
+ 661 023f 45020000 		.4byte	0x245
+ 662 0243 0A       		.uleb128 0xa
+ 663 0244 00       		.byte	0
+ 664 0245 0B       		.uleb128 0xb
+ 665 0246 14000000 		.4byte	.LBB4
+ 666 024a 08000000 		.4byte	.LBE4-.LBB4
+ 667 024e 6D020000 		.4byte	0x26d
+ 668 0252 09       		.uleb128 0x9
+ 669 0253 53000000 		.4byte	.LASF19
+ 670 0257 01       		.byte	0x1
+ 671 0258 29       		.byte	0x29
+ 672 0259 6F000000 		.4byte	0x6f
+ 673 025d 63020000 		.4byte	0x263
+ 674 0261 0A       		.uleb128 0xa
+ 675 0262 00       		.byte	0
+ 676 0263 0C       		.uleb128 0xc
+ 677 0264 18000000 		.4byte	.LVL14
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 15
+
+
+ 678 0268 66040000 		.4byte	0x466
+ 679 026c 00       		.byte	0
+ 680 026d 0D       		.uleb128 0xd
+ 681 026e 14000000 		.4byte	.LVL13
+ 682 0272 87040000 		.4byte	0x487
+ 683 0276 8A020000 		.4byte	0x28a
+ 684 027a 0E       		.uleb128 0xe
+ 685 027b 01       		.uleb128 0x1
+ 686 027c 50       		.byte	0x50
+ 687 027d 02       		.uleb128 0x2
+ 688 027e 7D       		.byte	0x7d
+ 689 027f 00       		.sleb128 0
+ 690 0280 0E       		.uleb128 0xe
+ 691 0281 01       		.uleb128 0x1
+ 692 0282 51       		.byte	0x51
+ 693 0283 05       		.uleb128 0x5
+ 694 0284 03       		.byte	0x3
+ 695 0285 04000000 		.4byte	.LC1
+ 696 0289 00       		.byte	0
+ 697 028a 0D       		.uleb128 0xd
+ 698 028b 22000000 		.4byte	.LVL15
+ 699 028f 71040000 		.4byte	0x471
+ 700 0293 9E020000 		.4byte	0x29e
+ 701 0297 0E       		.uleb128 0xe
+ 702 0298 01       		.uleb128 0x1
+ 703 0299 50       		.byte	0x50
+ 704 029a 02       		.uleb128 0x2
+ 705 029b 7D       		.byte	0x7d
+ 706 029c 00       		.sleb128 0
+ 707 029d 00       		.byte	0
+ 708 029e 0F       		.uleb128 0xf
+ 709 029f 2A000000 		.4byte	.LVL16
+ 710 02a3 7C040000 		.4byte	0x47c
+ 711 02a7 0E       		.uleb128 0xe
+ 712 02a8 01       		.uleb128 0x1
+ 713 02a9 50       		.byte	0x50
+ 714 02aa 02       		.uleb128 0x2
+ 715 02ab 7D       		.byte	0x7d
+ 716 02ac 00       		.sleb128 0
+ 717 02ad 00       		.byte	0
+ 718 02ae 00       		.byte	0
+ 719 02af 07       		.uleb128 0x7
+ 720 02b0 30020000 		.4byte	.LASF23
+ 721 02b4 01       		.byte	0x1
+ 722 02b5 49       		.byte	0x49
+ 723 02b6 00000000 		.4byte	.LFB67
+ 724 02ba 14000000 		.4byte	.LFE67-.LFB67
+ 725 02be 01       		.uleb128 0x1
+ 726 02bf 9C       		.byte	0x9c
+ 727 02c0 1B030000 		.4byte	0x31b
+ 728 02c4 08       		.uleb128 0x8
+ 729 02c5 6300     		.ascii	"c\000"
+ 730 02c7 01       		.byte	0x1
+ 731 02c8 49       		.byte	0x49
+ 732 02c9 A7000000 		.4byte	0xa7
+ 733 02cd 6D000000 		.4byte	.LLST3
+ 734 02d1 09       		.uleb128 0x9
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 16
+
+
+ 735 02d2 5A010000 		.4byte	.LASF24
+ 736 02d6 01       		.byte	0x1
+ 737 02d7 4C       		.byte	0x4c
+ 738 02d8 6F000000 		.4byte	0x6f
+ 739 02dc E2020000 		.4byte	0x2e2
+ 740 02e0 0A       		.uleb128 0xa
+ 741 02e1 00       		.byte	0
+ 742 02e2 0B       		.uleb128 0xb
+ 743 02e3 04000000 		.4byte	.LBB5
+ 744 02e7 08000000 		.4byte	.LBE5-.LBB5
+ 745 02eb 0A030000 		.4byte	0x30a
+ 746 02ef 09       		.uleb128 0x9
+ 747 02f0 53000000 		.4byte	.LASF19
+ 748 02f4 01       		.byte	0x1
+ 749 02f5 29       		.byte	0x29
+ 750 02f6 6F000000 		.4byte	0x6f
+ 751 02fa 00030000 		.4byte	0x300
+ 752 02fe 0A       		.uleb128 0xa
+ 753 02ff 00       		.byte	0
+ 754 0300 0C       		.uleb128 0xc
+ 755 0301 08000000 		.4byte	.LVL19
+ 756 0305 66040000 		.4byte	0x466
+ 757 0309 00       		.byte	0
+ 758 030a 0F       		.uleb128 0xf
+ 759 030b 12000000 		.4byte	.LVL20
+ 760 030f 92040000 		.4byte	0x492
+ 761 0313 0E       		.uleb128 0xe
+ 762 0314 01       		.uleb128 0x1
+ 763 0315 50       		.byte	0x50
+ 764 0316 02       		.uleb128 0x2
+ 765 0317 74       		.byte	0x74
+ 766 0318 00       		.sleb128 0
+ 767 0319 00       		.byte	0
+ 768 031a 00       		.byte	0
+ 769 031b 14       		.uleb128 0x14
+ 770 031c BE010000 		.4byte	.LASF41
+ 771 0320 01       		.byte	0x1
+ 772 0321 4F       		.byte	0x4f
+ 773 0322 00000000 		.4byte	.LFB68
+ 774 0326 90000000 		.4byte	.LFE68-.LFB68
+ 775 032a 01       		.uleb128 0x1
+ 776 032b 9C       		.byte	0x9c
+ 777 032c 34040000 		.4byte	0x434
+ 778 0330 15       		.uleb128 0x15
+ 779 0331 41010000 		.4byte	.LASF25
+ 780 0335 01       		.byte	0x1
+ 781 0336 56       		.byte	0x56
+ 782 0337 88000000 		.4byte	0x88
+ 783 033b 05       		.uleb128 0x5
+ 784 033c 03       		.byte	0x3
+ 785 033d 00000000 		.4byte	usbStarted.7279
+ 786 0341 15       		.uleb128 0x15
+ 787 0342 C9010000 		.4byte	.LASF26
+ 788 0346 01       		.byte	0x1
+ 789 0347 57       		.byte	0x57
+ 790 0348 94000000 		.4byte	0x94
+ 791 034c 05       		.uleb128 0x5
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 17
+
+
+ 792 034d 03       		.byte	0x3
+ 793 034e 02000000 		.4byte	usbBufCount.7280
+ 794 0352 16       		.uleb128 0x16
+ 795 0353 6300     		.ascii	"c\000"
+ 796 0355 01       		.byte	0x1
+ 797 0356 58       		.byte	0x58
+ 798 0357 88000000 		.4byte	0x88
+ 799 035b 8E000000 		.4byte	.LLST4
+ 800 035f 0B       		.uleb128 0xb
+ 801 0360 08000000 		.4byte	.LBB6
+ 802 0364 14000000 		.4byte	.LBE6-.LBB6
+ 803 0368 AF030000 		.4byte	0x3af
+ 804 036c 09       		.uleb128 0x9
+ 805 036d 3A000000 		.4byte	.LASF27
+ 806 0371 01       		.byte	0x1
+ 807 0372 5D       		.byte	0x5d
+ 808 0373 6F000000 		.4byte	0x6f
+ 809 0377 7D030000 		.4byte	0x37d
+ 810 037b 0A       		.uleb128 0xa
+ 811 037c 00       		.byte	0
+ 812 037d 0B       		.uleb128 0xb
+ 813 037e 10000000 		.4byte	.LBB7
+ 814 0382 0C000000 		.4byte	.LBE7-.LBB7
+ 815 0386 A5030000 		.4byte	0x3a5
+ 816 038a 09       		.uleb128 0x9
+ 817 038b 7D010000 		.4byte	.LASF28
+ 818 038f 01       		.byte	0x1
+ 819 0390 5F       		.byte	0x5f
+ 820 0391 6F000000 		.4byte	0x6f
+ 821 0395 9B030000 		.4byte	0x39b
+ 822 0399 0A       		.uleb128 0xa
+ 823 039a 00       		.byte	0
+ 824 039b 0C       		.uleb128 0xc
+ 825 039c 14000000 		.4byte	.LVL22
+ 826 03a0 9D040000 		.4byte	0x49d
+ 827 03a4 00       		.byte	0
+ 828 03a5 0C       		.uleb128 0xc
+ 829 03a6 0C000000 		.4byte	.LVL21
+ 830 03aa A8040000 		.4byte	0x4a8
+ 831 03ae 00       		.byte	0
+ 832 03af 17       		.uleb128 0x17
+ 833 03b0 1C000000 		.4byte	.LBB8
+ 834 03b4 74000000 		.4byte	.LBE8-.LBB8
+ 835 03b8 09       		.uleb128 0x9
+ 836 03b9 AA010000 		.4byte	.LASF29
+ 837 03bd 01       		.byte	0x1
+ 838 03be 65       		.byte	0x65
+ 839 03bf 6F000000 		.4byte	0x6f
+ 840 03c3 C9030000 		.4byte	0x3c9
+ 841 03c7 0A       		.uleb128 0xa
+ 842 03c8 00       		.byte	0
+ 843 03c9 0B       		.uleb128 0xb
+ 844 03ca 22000000 		.4byte	.LBB9
+ 845 03ce 6E000000 		.4byte	.LBE9-.LBB9
+ 846 03d2 29040000 		.4byte	0x429
+ 847 03d6 09       		.uleb128 0x9
+ 848 03d7 10020000 		.4byte	.LASF30
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 18
+
+
+ 849 03db 01       		.byte	0x1
+ 850 03dc 67       		.byte	0x67
+ 851 03dd 6F000000 		.4byte	0x6f
+ 852 03e1 E7030000 		.4byte	0x3e7
+ 853 03e5 0A       		.uleb128 0xa
+ 854 03e6 00       		.byte	0
+ 855 03e7 0B       		.uleb128 0xb
+ 856 03e8 6A000000 		.4byte	.LBB10
+ 857 03ec 06000000 		.4byte	.LBE10-.LBB10
+ 858 03f0 16040000 		.4byte	0x416
+ 859 03f4 09       		.uleb128 0x9
+ 860 03f5 5A010000 		.4byte	.LASF24
+ 861 03f9 01       		.byte	0x1
+ 862 03fa 4C       		.byte	0x4c
+ 863 03fb 6F000000 		.4byte	0x6f
+ 864 03ff 05040000 		.4byte	0x405
+ 865 0403 0A       		.uleb128 0xa
+ 866 0404 00       		.byte	0
+ 867 0405 0F       		.uleb128 0xf
+ 868 0406 70000000 		.4byte	.LVL30
+ 869 040a 92040000 		.4byte	0x492
+ 870 040e 0E       		.uleb128 0xe
+ 871 040f 01       		.uleb128 0x1
+ 872 0410 50       		.byte	0x50
+ 873 0411 02       		.uleb128 0x2
+ 874 0412 08       		.byte	0x8
+ 875 0413 21       		.byte	0x21
+ 876 0414 00       		.byte	0
+ 877 0415 00       		.byte	0
+ 878 0416 0C       		.uleb128 0xc
+ 879 0417 26000000 		.4byte	.LVL24
+ 880 041b B3040000 		.4byte	0x4b3
+ 881 041f 0C       		.uleb128 0xc
+ 882 0420 42000000 		.4byte	.LVL27
+ 883 0424 BE040000 		.4byte	0x4be
+ 884 0428 00       		.byte	0
+ 885 0429 0C       		.uleb128 0xc
+ 886 042a 20000000 		.4byte	.LVL23
+ 887 042e C9040000 		.4byte	0x4c9
+ 888 0432 00       		.byte	0
+ 889 0433 00       		.byte	0
+ 890 0434 18       		.uleb128 0x18
+ 891 0435 34010000 		.4byte	.LASF31
+ 892 0439 05       		.byte	0x5
+ 893 043a 1207     		.2byte	0x712
+ 894 043c 40040000 		.4byte	0x440
+ 895 0440 19       		.uleb128 0x19
+ 896 0441 7D000000 		.4byte	0x7d
+ 897 0445 1A       		.uleb128 0x1a
+ 898 0446 BC020000 		.4byte	.LASF32
+ 899 044a 01       		.byte	0x1
+ 900 044b 1C       		.byte	0x1c
+ 901 044c 88000000 		.4byte	0x88
+ 902 0450 1A       		.uleb128 0x1a
+ 903 0451 A5010000 		.4byte	.LASF33
+ 904 0455 01       		.byte	0x1
+ 905 0456 1E       		.byte	0x1e
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 19
+
+
+ 906 0457 F5010000 		.4byte	0x1f5
+ 907 045b 1A       		.uleb128 0x1a
+ 908 045c 24000000 		.4byte	.LASF34
+ 909 0460 01       		.byte	0x1
+ 910 0461 1F       		.byte	0x1f
+ 911 0462 F5010000 		.4byte	0x1f5
+ 912 0466 1B       		.uleb128 0x1b
+ 913 0467 53000000 		.4byte	.LASF19
+ 914 046b 53000000 		.4byte	.LASF19
+ 915 046f 01       		.byte	0x1
+ 916 0470 29       		.byte	0x29
+ 917 0471 1B       		.uleb128 0x1b
+ 918 0472 6A010000 		.4byte	.LASF35
+ 919 0476 6A010000 		.4byte	.LASF35
+ 920 047a 06       		.byte	0x6
+ 921 047b 21       		.byte	0x21
+ 922 047c 1B       		.uleb128 0x1b
+ 923 047d 2A000000 		.4byte	.LASF18
+ 924 0481 2A000000 		.4byte	.LASF18
+ 925 0485 01       		.byte	0x1
+ 926 0486 2C       		.byte	0x2c
+ 927 0487 1B       		.uleb128 0x1b
+ 928 0488 CB020000 		.4byte	.LASF36
+ 929 048c CB020000 		.4byte	.LASF36
+ 930 0490 07       		.byte	0x7
+ 931 0491 E7       		.byte	0xe7
+ 932 0492 1B       		.uleb128 0x1b
+ 933 0493 5A010000 		.4byte	.LASF24
+ 934 0497 5A010000 		.4byte	.LASF24
+ 935 049b 01       		.byte	0x1
+ 936 049c 4C       		.byte	0x4c
+ 937 049d 1B       		.uleb128 0x1b
+ 938 049e 7D010000 		.4byte	.LASF28
+ 939 04a2 7D010000 		.4byte	.LASF28
+ 940 04a6 01       		.byte	0x1
+ 941 04a7 5F       		.byte	0x5f
+ 942 04a8 1B       		.uleb128 0x1b
+ 943 04a9 3A000000 		.4byte	.LASF27
+ 944 04ad 3A000000 		.4byte	.LASF27
+ 945 04b1 01       		.byte	0x1
+ 946 04b2 5D       		.byte	0x5d
+ 947 04b3 1B       		.uleb128 0x1b
+ 948 04b4 10020000 		.4byte	.LASF30
+ 949 04b8 10020000 		.4byte	.LASF30
+ 950 04bc 01       		.byte	0x1
+ 951 04bd 67       		.byte	0x67
+ 952 04be 1B       		.uleb128 0x1b
+ 953 04bf 08010000 		.4byte	.LASF37
+ 954 04c3 08010000 		.4byte	.LASF37
+ 955 04c7 06       		.byte	0x6
+ 956 04c8 1E       		.byte	0x1e
+ 957 04c9 1B       		.uleb128 0x1b
+ 958 04ca AA010000 		.4byte	.LASF29
+ 959 04ce AA010000 		.4byte	.LASF29
+ 960 04d2 01       		.byte	0x1
+ 961 04d3 65       		.byte	0x65
+ 962 04d4 00       		.byte	0
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 20
+
+
+ 963              		.section	.debug_abbrev,"",%progbits
+ 964              	.Ldebug_abbrev0:
+ 965 0000 01       		.uleb128 0x1
+ 966 0001 11       		.uleb128 0x11
+ 967 0002 01       		.byte	0x1
+ 968 0003 25       		.uleb128 0x25
+ 969 0004 0E       		.uleb128 0xe
+ 970 0005 13       		.uleb128 0x13
+ 971 0006 0B       		.uleb128 0xb
+ 972 0007 03       		.uleb128 0x3
+ 973 0008 0E       		.uleb128 0xe
+ 974 0009 1B       		.uleb128 0x1b
+ 975 000a 0E       		.uleb128 0xe
+ 976 000b 55       		.uleb128 0x55
+ 977 000c 17       		.uleb128 0x17
+ 978 000d 11       		.uleb128 0x11
+ 979 000e 01       		.uleb128 0x1
+ 980 000f 10       		.uleb128 0x10
+ 981 0010 17       		.uleb128 0x17
+ 982 0011 00       		.byte	0
+ 983 0012 00       		.byte	0
+ 984 0013 02       		.uleb128 0x2
+ 985 0014 24       		.uleb128 0x24
+ 986 0015 00       		.byte	0
+ 987 0016 0B       		.uleb128 0xb
+ 988 0017 0B       		.uleb128 0xb
+ 989 0018 3E       		.uleb128 0x3e
+ 990 0019 0B       		.uleb128 0xb
+ 991 001a 03       		.uleb128 0x3
+ 992 001b 0E       		.uleb128 0xe
+ 993 001c 00       		.byte	0
+ 994 001d 00       		.byte	0
+ 995 001e 03       		.uleb128 0x3
+ 996 001f 16       		.uleb128 0x16
+ 997 0020 00       		.byte	0
+ 998 0021 03       		.uleb128 0x3
+ 999 0022 0E       		.uleb128 0xe
+ 1000 0023 3A       		.uleb128 0x3a
+ 1001 0024 0B       		.uleb128 0xb
+ 1002 0025 3B       		.uleb128 0x3b
+ 1003 0026 0B       		.uleb128 0xb
+ 1004 0027 49       		.uleb128 0x49
+ 1005 0028 13       		.uleb128 0x13
+ 1006 0029 00       		.byte	0
+ 1007 002a 00       		.byte	0
+ 1008 002b 04       		.uleb128 0x4
+ 1009 002c 24       		.uleb128 0x24
+ 1010 002d 00       		.byte	0
+ 1011 002e 0B       		.uleb128 0xb
+ 1012 002f 0B       		.uleb128 0xb
+ 1013 0030 3E       		.uleb128 0x3e
+ 1014 0031 0B       		.uleb128 0xb
+ 1015 0032 03       		.uleb128 0x3
+ 1016 0033 08       		.uleb128 0x8
+ 1017 0034 00       		.byte	0
+ 1018 0035 00       		.byte	0
+ 1019 0036 05       		.uleb128 0x5
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 21
+
+
+ 1020 0037 16       		.uleb128 0x16
+ 1021 0038 00       		.byte	0
+ 1022 0039 03       		.uleb128 0x3
+ 1023 003a 0E       		.uleb128 0xe
+ 1024 003b 3A       		.uleb128 0x3a
+ 1025 003c 0B       		.uleb128 0xb
+ 1026 003d 3B       		.uleb128 0x3b
+ 1027 003e 05       		.uleb128 0x5
+ 1028 003f 49       		.uleb128 0x49
+ 1029 0040 13       		.uleb128 0x13
+ 1030 0041 00       		.byte	0
+ 1031 0042 00       		.byte	0
+ 1032 0043 06       		.uleb128 0x6
+ 1033 0044 0F       		.uleb128 0xf
+ 1034 0045 00       		.byte	0
+ 1035 0046 0B       		.uleb128 0xb
+ 1036 0047 0B       		.uleb128 0xb
+ 1037 0048 49       		.uleb128 0x49
+ 1038 0049 13       		.uleb128 0x13
+ 1039 004a 00       		.byte	0
+ 1040 004b 00       		.byte	0
+ 1041 004c 07       		.uleb128 0x7
+ 1042 004d 2E       		.uleb128 0x2e
+ 1043 004e 01       		.byte	0x1
+ 1044 004f 3F       		.uleb128 0x3f
+ 1045 0050 19       		.uleb128 0x19
+ 1046 0051 03       		.uleb128 0x3
+ 1047 0052 0E       		.uleb128 0xe
+ 1048 0053 3A       		.uleb128 0x3a
+ 1049 0054 0B       		.uleb128 0xb
+ 1050 0055 3B       		.uleb128 0x3b
+ 1051 0056 0B       		.uleb128 0xb
+ 1052 0057 27       		.uleb128 0x27
+ 1053 0058 19       		.uleb128 0x19
+ 1054 0059 11       		.uleb128 0x11
+ 1055 005a 01       		.uleb128 0x1
+ 1056 005b 12       		.uleb128 0x12
+ 1057 005c 06       		.uleb128 0x6
+ 1058 005d 40       		.uleb128 0x40
+ 1059 005e 18       		.uleb128 0x18
+ 1060 005f 9742     		.uleb128 0x2117
+ 1061 0061 19       		.uleb128 0x19
+ 1062 0062 01       		.uleb128 0x1
+ 1063 0063 13       		.uleb128 0x13
+ 1064 0064 00       		.byte	0
+ 1065 0065 00       		.byte	0
+ 1066 0066 08       		.uleb128 0x8
+ 1067 0067 05       		.uleb128 0x5
+ 1068 0068 00       		.byte	0
+ 1069 0069 03       		.uleb128 0x3
+ 1070 006a 08       		.uleb128 0x8
+ 1071 006b 3A       		.uleb128 0x3a
+ 1072 006c 0B       		.uleb128 0xb
+ 1073 006d 3B       		.uleb128 0x3b
+ 1074 006e 0B       		.uleb128 0xb
+ 1075 006f 49       		.uleb128 0x49
+ 1076 0070 13       		.uleb128 0x13
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 22
+
+
+ 1077 0071 02       		.uleb128 0x2
+ 1078 0072 17       		.uleb128 0x17
+ 1079 0073 00       		.byte	0
+ 1080 0074 00       		.byte	0
+ 1081 0075 09       		.uleb128 0x9
+ 1082 0076 2E       		.uleb128 0x2e
+ 1083 0077 01       		.byte	0x1
+ 1084 0078 3F       		.uleb128 0x3f
+ 1085 0079 19       		.uleb128 0x19
+ 1086 007a 03       		.uleb128 0x3
+ 1087 007b 0E       		.uleb128 0xe
+ 1088 007c 3A       		.uleb128 0x3a
+ 1089 007d 0B       		.uleb128 0xb
+ 1090 007e 3B       		.uleb128 0x3b
+ 1091 007f 0B       		.uleb128 0xb
+ 1092 0080 49       		.uleb128 0x49
+ 1093 0081 13       		.uleb128 0x13
+ 1094 0082 3C       		.uleb128 0x3c
+ 1095 0083 19       		.uleb128 0x19
+ 1096 0084 01       		.uleb128 0x1
+ 1097 0085 13       		.uleb128 0x13
+ 1098 0086 00       		.byte	0
+ 1099 0087 00       		.byte	0
+ 1100 0088 0A       		.uleb128 0xa
+ 1101 0089 18       		.uleb128 0x18
+ 1102 008a 00       		.byte	0
+ 1103 008b 00       		.byte	0
+ 1104 008c 00       		.byte	0
+ 1105 008d 0B       		.uleb128 0xb
+ 1106 008e 0B       		.uleb128 0xb
+ 1107 008f 01       		.byte	0x1
+ 1108 0090 11       		.uleb128 0x11
+ 1109 0091 01       		.uleb128 0x1
+ 1110 0092 12       		.uleb128 0x12
+ 1111 0093 06       		.uleb128 0x6
+ 1112 0094 01       		.uleb128 0x1
+ 1113 0095 13       		.uleb128 0x13
+ 1114 0096 00       		.byte	0
+ 1115 0097 00       		.byte	0
+ 1116 0098 0C       		.uleb128 0xc
+ 1117 0099 898201   		.uleb128 0x4109
+ 1118 009c 00       		.byte	0
+ 1119 009d 11       		.uleb128 0x11
+ 1120 009e 01       		.uleb128 0x1
+ 1121 009f 31       		.uleb128 0x31
+ 1122 00a0 13       		.uleb128 0x13
+ 1123 00a1 00       		.byte	0
+ 1124 00a2 00       		.byte	0
+ 1125 00a3 0D       		.uleb128 0xd
+ 1126 00a4 898201   		.uleb128 0x4109
+ 1127 00a7 01       		.byte	0x1
+ 1128 00a8 11       		.uleb128 0x11
+ 1129 00a9 01       		.uleb128 0x1
+ 1130 00aa 31       		.uleb128 0x31
+ 1131 00ab 13       		.uleb128 0x13
+ 1132 00ac 01       		.uleb128 0x1
+ 1133 00ad 13       		.uleb128 0x13
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 23
+
+
+ 1134 00ae 00       		.byte	0
+ 1135 00af 00       		.byte	0
+ 1136 00b0 0E       		.uleb128 0xe
+ 1137 00b1 8A8201   		.uleb128 0x410a
+ 1138 00b4 00       		.byte	0
+ 1139 00b5 02       		.uleb128 0x2
+ 1140 00b6 18       		.uleb128 0x18
+ 1141 00b7 9142     		.uleb128 0x2111
+ 1142 00b9 18       		.uleb128 0x18
+ 1143 00ba 00       		.byte	0
+ 1144 00bb 00       		.byte	0
+ 1145 00bc 0F       		.uleb128 0xf
+ 1146 00bd 898201   		.uleb128 0x4109
+ 1147 00c0 01       		.byte	0x1
+ 1148 00c1 11       		.uleb128 0x11
+ 1149 00c2 01       		.uleb128 0x1
+ 1150 00c3 31       		.uleb128 0x31
+ 1151 00c4 13       		.uleb128 0x13
+ 1152 00c5 00       		.byte	0
+ 1153 00c6 00       		.byte	0
+ 1154 00c7 10       		.uleb128 0x10
+ 1155 00c8 34       		.uleb128 0x34
+ 1156 00c9 00       		.byte	0
+ 1157 00ca 03       		.uleb128 0x3
+ 1158 00cb 08       		.uleb128 0x8
+ 1159 00cc 3A       		.uleb128 0x3a
+ 1160 00cd 0B       		.uleb128 0xb
+ 1161 00ce 3B       		.uleb128 0x3b
+ 1162 00cf 0B       		.uleb128 0xb
+ 1163 00d0 49       		.uleb128 0x49
+ 1164 00d1 13       		.uleb128 0x13
+ 1165 00d2 02       		.uleb128 0x2
+ 1166 00d3 18       		.uleb128 0x18
+ 1167 00d4 00       		.byte	0
+ 1168 00d5 00       		.byte	0
+ 1169 00d6 11       		.uleb128 0x11
+ 1170 00d7 01       		.uleb128 0x1
+ 1171 00d8 01       		.byte	0x1
+ 1172 00d9 49       		.uleb128 0x49
+ 1173 00da 13       		.uleb128 0x13
+ 1174 00db 01       		.uleb128 0x1
+ 1175 00dc 13       		.uleb128 0x13
+ 1176 00dd 00       		.byte	0
+ 1177 00de 00       		.byte	0
+ 1178 00df 12       		.uleb128 0x12
+ 1179 00e0 21       		.uleb128 0x21
+ 1180 00e1 00       		.byte	0
+ 1181 00e2 49       		.uleb128 0x49
+ 1182 00e3 13       		.uleb128 0x13
+ 1183 00e4 2F       		.uleb128 0x2f
+ 1184 00e5 0B       		.uleb128 0xb
+ 1185 00e6 00       		.byte	0
+ 1186 00e7 00       		.byte	0
+ 1187 00e8 13       		.uleb128 0x13
+ 1188 00e9 2E       		.uleb128 0x2e
+ 1189 00ea 01       		.byte	0x1
+ 1190 00eb 3F       		.uleb128 0x3f
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 24
+
+
+ 1191 00ec 19       		.uleb128 0x19
+ 1192 00ed 03       		.uleb128 0x3
+ 1193 00ee 0E       		.uleb128 0xe
+ 1194 00ef 3A       		.uleb128 0x3a
+ 1195 00f0 0B       		.uleb128 0xb
+ 1196 00f1 3B       		.uleb128 0x3b
+ 1197 00f2 0B       		.uleb128 0xb
+ 1198 00f3 27       		.uleb128 0x27
+ 1199 00f4 19       		.uleb128 0x19
+ 1200 00f5 11       		.uleb128 0x11
+ 1201 00f6 01       		.uleb128 0x1
+ 1202 00f7 12       		.uleb128 0x12
+ 1203 00f8 06       		.uleb128 0x6
+ 1204 00f9 40       		.uleb128 0x40
+ 1205 00fa 18       		.uleb128 0x18
+ 1206 00fb 9642     		.uleb128 0x2116
+ 1207 00fd 19       		.uleb128 0x19
+ 1208 00fe 01       		.uleb128 0x1
+ 1209 00ff 13       		.uleb128 0x13
+ 1210 0100 00       		.byte	0
+ 1211 0101 00       		.byte	0
+ 1212 0102 14       		.uleb128 0x14
+ 1213 0103 2E       		.uleb128 0x2e
+ 1214 0104 01       		.byte	0x1
+ 1215 0105 3F       		.uleb128 0x3f
+ 1216 0106 19       		.uleb128 0x19
+ 1217 0107 03       		.uleb128 0x3
+ 1218 0108 0E       		.uleb128 0xe
+ 1219 0109 3A       		.uleb128 0x3a
+ 1220 010a 0B       		.uleb128 0xb
+ 1221 010b 3B       		.uleb128 0x3b
+ 1222 010c 0B       		.uleb128 0xb
+ 1223 010d 11       		.uleb128 0x11
+ 1224 010e 01       		.uleb128 0x1
+ 1225 010f 12       		.uleb128 0x12
+ 1226 0110 06       		.uleb128 0x6
+ 1227 0111 40       		.uleb128 0x40
+ 1228 0112 18       		.uleb128 0x18
+ 1229 0113 9742     		.uleb128 0x2117
+ 1230 0115 19       		.uleb128 0x19
+ 1231 0116 01       		.uleb128 0x1
+ 1232 0117 13       		.uleb128 0x13
+ 1233 0118 00       		.byte	0
+ 1234 0119 00       		.byte	0
+ 1235 011a 15       		.uleb128 0x15
+ 1236 011b 34       		.uleb128 0x34
+ 1237 011c 00       		.byte	0
+ 1238 011d 03       		.uleb128 0x3
+ 1239 011e 0E       		.uleb128 0xe
+ 1240 011f 3A       		.uleb128 0x3a
+ 1241 0120 0B       		.uleb128 0xb
+ 1242 0121 3B       		.uleb128 0x3b
+ 1243 0122 0B       		.uleb128 0xb
+ 1244 0123 49       		.uleb128 0x49
+ 1245 0124 13       		.uleb128 0x13
+ 1246 0125 02       		.uleb128 0x2
+ 1247 0126 18       		.uleb128 0x18
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 25
+
+
+ 1248 0127 00       		.byte	0
+ 1249 0128 00       		.byte	0
+ 1250 0129 16       		.uleb128 0x16
+ 1251 012a 34       		.uleb128 0x34
+ 1252 012b 00       		.byte	0
+ 1253 012c 03       		.uleb128 0x3
+ 1254 012d 08       		.uleb128 0x8
+ 1255 012e 3A       		.uleb128 0x3a
+ 1256 012f 0B       		.uleb128 0xb
+ 1257 0130 3B       		.uleb128 0x3b
+ 1258 0131 0B       		.uleb128 0xb
+ 1259 0132 49       		.uleb128 0x49
+ 1260 0133 13       		.uleb128 0x13
+ 1261 0134 02       		.uleb128 0x2
+ 1262 0135 17       		.uleb128 0x17
+ 1263 0136 00       		.byte	0
+ 1264 0137 00       		.byte	0
+ 1265 0138 17       		.uleb128 0x17
+ 1266 0139 0B       		.uleb128 0xb
+ 1267 013a 01       		.byte	0x1
+ 1268 013b 11       		.uleb128 0x11
+ 1269 013c 01       		.uleb128 0x1
+ 1270 013d 12       		.uleb128 0x12
+ 1271 013e 06       		.uleb128 0x6
+ 1272 013f 00       		.byte	0
+ 1273 0140 00       		.byte	0
+ 1274 0141 18       		.uleb128 0x18
+ 1275 0142 34       		.uleb128 0x34
+ 1276 0143 00       		.byte	0
+ 1277 0144 03       		.uleb128 0x3
+ 1278 0145 0E       		.uleb128 0xe
+ 1279 0146 3A       		.uleb128 0x3a
+ 1280 0147 0B       		.uleb128 0xb
+ 1281 0148 3B       		.uleb128 0x3b
+ 1282 0149 05       		.uleb128 0x5
+ 1283 014a 49       		.uleb128 0x49
+ 1284 014b 13       		.uleb128 0x13
+ 1285 014c 3F       		.uleb128 0x3f
+ 1286 014d 19       		.uleb128 0x19
+ 1287 014e 3C       		.uleb128 0x3c
+ 1288 014f 19       		.uleb128 0x19
+ 1289 0150 00       		.byte	0
+ 1290 0151 00       		.byte	0
+ 1291 0152 19       		.uleb128 0x19
+ 1292 0153 35       		.uleb128 0x35
+ 1293 0154 00       		.byte	0
+ 1294 0155 49       		.uleb128 0x49
+ 1295 0156 13       		.uleb128 0x13
+ 1296 0157 00       		.byte	0
+ 1297 0158 00       		.byte	0
+ 1298 0159 1A       		.uleb128 0x1a
+ 1299 015a 34       		.uleb128 0x34
+ 1300 015b 00       		.byte	0
+ 1301 015c 03       		.uleb128 0x3
+ 1302 015d 0E       		.uleb128 0xe
+ 1303 015e 3A       		.uleb128 0x3a
+ 1304 015f 0B       		.uleb128 0xb
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 26
+
+
+ 1305 0160 3B       		.uleb128 0x3b
+ 1306 0161 0B       		.uleb128 0xb
+ 1307 0162 49       		.uleb128 0x49
+ 1308 0163 13       		.uleb128 0x13
+ 1309 0164 3F       		.uleb128 0x3f
+ 1310 0165 19       		.uleb128 0x19
+ 1311 0166 3C       		.uleb128 0x3c
+ 1312 0167 19       		.uleb128 0x19
+ 1313 0168 00       		.byte	0
+ 1314 0169 00       		.byte	0
+ 1315 016a 1B       		.uleb128 0x1b
+ 1316 016b 2E       		.uleb128 0x2e
+ 1317 016c 00       		.byte	0
+ 1318 016d 3F       		.uleb128 0x3f
+ 1319 016e 19       		.uleb128 0x19
+ 1320 016f 3C       		.uleb128 0x3c
+ 1321 0170 19       		.uleb128 0x19
+ 1322 0171 6E       		.uleb128 0x6e
+ 1323 0172 0E       		.uleb128 0xe
+ 1324 0173 03       		.uleb128 0x3
+ 1325 0174 0E       		.uleb128 0xe
+ 1326 0175 3A       		.uleb128 0x3a
+ 1327 0176 0B       		.uleb128 0xb
+ 1328 0177 3B       		.uleb128 0x3b
+ 1329 0178 0B       		.uleb128 0xb
+ 1330 0179 00       		.byte	0
+ 1331 017a 00       		.byte	0
+ 1332 017b 00       		.byte	0
+ 1333              		.section	.debug_loc,"",%progbits
+ 1334              	.Ldebug_loc0:
+ 1335              	.LLST0:
+ 1336 0000 00000000 		.4byte	.LVL0
+ 1337 0004 04000000 		.4byte	.LVL1
+ 1338 0008 0100     		.2byte	0x1
+ 1339 000a 50       		.byte	0x50
+ 1340 000b 04000000 		.4byte	.LVL1
+ 1341 000f 28000000 		.4byte	.LFE64
+ 1342 0013 0100     		.2byte	0x1
+ 1343 0015 54       		.byte	0x54
+ 1344 0016 00000000 		.4byte	0
+ 1345 001a 00000000 		.4byte	0
+ 1346              	.LLST1:
+ 1347 001e 00000000 		.4byte	.LVL5
+ 1348 0022 0A000000 		.4byte	.LVL6
+ 1349 0026 0100     		.2byte	0x1
+ 1350 0028 50       		.byte	0x50
+ 1351 0029 0A000000 		.4byte	.LVL6
+ 1352 002d 0D000000 		.4byte	.LVL7-1
+ 1353 0031 0100     		.2byte	0x1
+ 1354 0033 52       		.byte	0x52
+ 1355 0034 0D000000 		.4byte	.LVL7-1
+ 1356 0038 3C000000 		.4byte	.LFE65
+ 1357 003c 0400     		.2byte	0x4
+ 1358 003e F3       		.byte	0xf3
+ 1359 003f 01       		.uleb128 0x1
+ 1360 0040 50       		.byte	0x50
+ 1361 0041 9F       		.byte	0x9f
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 27
+
+
+ 1362 0042 00000000 		.4byte	0
+ 1363 0046 00000000 		.4byte	0
+ 1364              	.LLST2:
+ 1365 004a 00000000 		.4byte	.LVL11
+ 1366 004e 07000000 		.4byte	.LVL12-1
+ 1367 0052 0100     		.2byte	0x1
+ 1368 0054 50       		.byte	0x50
+ 1369 0055 07000000 		.4byte	.LVL12-1
+ 1370 0059 34000000 		.4byte	.LFE66
+ 1371 005d 0600     		.2byte	0x6
+ 1372 005f F3       		.byte	0xf3
+ 1373 0060 03       		.uleb128 0x3
+ 1374 0061 F5       		.byte	0xf5
+ 1375 0062 00       		.uleb128 0
+ 1376 0063 25       		.uleb128 0x25
+ 1377 0064 9F       		.byte	0x9f
+ 1378 0065 00000000 		.4byte	0
+ 1379 0069 00000000 		.4byte	0
+ 1380              	.LLST3:
+ 1381 006d 00000000 		.4byte	.LVL17
+ 1382 0071 04000000 		.4byte	.LVL18
+ 1383 0075 0100     		.2byte	0x1
+ 1384 0077 50       		.byte	0x50
+ 1385 0078 04000000 		.4byte	.LVL18
+ 1386 007c 14000000 		.4byte	.LFE67
+ 1387 0080 0400     		.2byte	0x4
+ 1388 0082 F3       		.byte	0xf3
+ 1389 0083 01       		.uleb128 0x1
+ 1390 0084 50       		.byte	0x50
+ 1391 0085 9F       		.byte	0x9f
+ 1392 0086 00000000 		.4byte	0
+ 1393 008a 00000000 		.4byte	0
+ 1394              	.LLST4:
+ 1395 008e 28000000 		.4byte	.LVL25
+ 1396 0092 3E000000 		.4byte	.LVL26
+ 1397 0096 0100     		.2byte	0x1
+ 1398 0098 50       		.byte	0x50
+ 1399 0099 4C000000 		.4byte	.LVL28
+ 1400 009d 6C000000 		.4byte	.LVL29
+ 1401 00a1 0100     		.2byte	0x1
+ 1402 00a3 50       		.byte	0x50
+ 1403 00a4 72000000 		.4byte	.LVL31
+ 1404 00a8 7C000000 		.4byte	.LVL32
+ 1405 00ac 0100     		.2byte	0x1
+ 1406 00ae 50       		.byte	0x50
+ 1407 00af 00000000 		.4byte	0
+ 1408 00b3 00000000 		.4byte	0
+ 1409              		.section	.debug_aranges,"",%progbits
+ 1410 0000 3C000000 		.4byte	0x3c
+ 1411 0004 0200     		.2byte	0x2
+ 1412 0006 00000000 		.4byte	.Ldebug_info0
+ 1413 000a 04       		.byte	0x4
+ 1414 000b 00       		.byte	0
+ 1415 000c 0000     		.2byte	0
+ 1416 000e 0000     		.2byte	0
+ 1417 0010 00000000 		.4byte	.LFB64
+ 1418 0014 28000000 		.4byte	.LFE64-.LFB64
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 28
+
+
+ 1419 0018 00000000 		.4byte	.LFB65
+ 1420 001c 3C000000 		.4byte	.LFE65-.LFB65
+ 1421 0020 00000000 		.4byte	.LFB66
+ 1422 0024 34000000 		.4byte	.LFE66-.LFB66
+ 1423 0028 00000000 		.4byte	.LFB67
+ 1424 002c 14000000 		.4byte	.LFE67-.LFB67
+ 1425 0030 00000000 		.4byte	.LFB68
+ 1426 0034 90000000 		.4byte	.LFE68-.LFB68
+ 1427 0038 00000000 		.4byte	0
+ 1428 003c 00000000 		.4byte	0
+ 1429              		.section	.debug_ranges,"",%progbits
+ 1430              	.Ldebug_ranges0:
+ 1431 0000 00000000 		.4byte	.LFB64
+ 1432 0004 28000000 		.4byte	.LFE64
+ 1433 0008 00000000 		.4byte	.LFB65
+ 1434 000c 3C000000 		.4byte	.LFE65
+ 1435 0010 00000000 		.4byte	.LFB66
+ 1436 0014 34000000 		.4byte	.LFE66
+ 1437 0018 00000000 		.4byte	.LFB67
+ 1438 001c 14000000 		.4byte	.LFE67
+ 1439 0020 00000000 		.4byte	.LFB68
+ 1440 0024 90000000 		.4byte	.LFE68
+ 1441 0028 00000000 		.4byte	0
+ 1442 002c 00000000 		.4byte	0
+ 1443              		.section	.debug_line,"",%progbits
+ 1444              	.Ldebug_line0:
+ 1445 0000 6C020000 		.section	.debug_str,"MS",%progbits,1
+ 1445      0200CF01 
+ 1445      00000201 
+ 1445      FB0E0D00 
+ 1445      01010101 
+ 1446              	.LASF10:
+ 1447 0000 5F5F696E 		.ascii	"__int32_t\000"
+ 1447      7433325F 
+ 1447      7400
+ 1448              	.LASF20:
+ 1449 000a 75736250 		.ascii	"usbPutString\000"
+ 1449      75745374 
+ 1449      72696E67 
+ 1449      00
+ 1450              	.LASF9:
+ 1451 0017 756E7369 		.ascii	"unsigned int\000"
+ 1451      676E6564 
+ 1451      20696E74 
+ 1451      00
+ 1452              	.LASF34:
+ 1453 0024 656E7472 		.ascii	"entry\000"
+ 1453      7900
+ 1454              	.LASF18:
+ 1455 002a 55534255 		.ascii	"USBUART_PutData\000"
+ 1455      4152545F 
+ 1455      50757444 
+ 1455      61746100 
+ 1456              	.LASF27:
+ 1457 003a 55534255 		.ascii	"USBUART_GetConfiguration\000"
+ 1457      4152545F 
+ 1457      47657443 
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 29
+
+
+ 1457      6F6E6669 
+ 1457      67757261 
+ 1458              	.LASF19:
+ 1459 0053 55534255 		.ascii	"USBUART_CDCIsReady\000"
+ 1459      4152545F 
+ 1459      43444349 
+ 1459      73526561 
+ 1459      647900
+ 1460              	.LASF0:
+ 1461 0066 666C6F61 		.ascii	"float\000"
+ 1461      7400
+ 1462              	.LASF2:
+ 1463 006c 756E7369 		.ascii	"unsigned char\000"
+ 1463      676E6564 
+ 1463      20636861 
+ 1463      7200
+ 1464              	.LASF38:
+ 1465 007a 474E5520 		.ascii	"GNU C11 5.4.1 20160609 (release) [ARM/embedded-5-br"
+ 1465      43313120 
+ 1465      352E342E 
+ 1465      31203230 
+ 1465      31363036 
+ 1466 00ad 616E6368 		.ascii	"anch revision 237715] -mcpu=cortex-m3 -mthumb -g -O"
+ 1466      20726576 
+ 1466      6973696F 
+ 1466      6E203233 
+ 1466      37373135 
+ 1467 00e0 67202D66 		.ascii	"g -ffunction-sections -ffat-lto-objects\000"
+ 1467      66756E63 
+ 1467      74696F6E 
+ 1467      2D736563 
+ 1467      74696F6E 
+ 1468              	.LASF37:
+ 1469 0108 73747263 		.ascii	"strcpy\000"
+ 1469      707900
+ 1470              	.LASF6:
+ 1471 010f 6C6F6E67 		.ascii	"long unsigned int\000"
+ 1471      20756E73 
+ 1471      69676E65 
+ 1471      6420696E 
+ 1471      7400
+ 1472              	.LASF4:
+ 1473 0121 73686F72 		.ascii	"short unsigned int\000"
+ 1473      7420756E 
+ 1473      7369676E 
+ 1473      65642069 
+ 1473      6E7400
+ 1474              	.LASF31:
+ 1475 0134 49544D5F 		.ascii	"ITM_RxBuffer\000"
+ 1475      52784275 
+ 1475      66666572 
+ 1475      00
+ 1476              	.LASF25:
+ 1477 0141 75736253 		.ascii	"usbStarted\000"
+ 1477      74617274 
+ 1477      656400
+ 1478              	.LASF14:
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 30
+
+
+ 1479 014c 646F7562 		.ascii	"double\000"
+ 1479      6C6500
+ 1480              	.LASF13:
+ 1481 0153 75696E74 		.ascii	"uint16\000"
+ 1481      313600
+ 1482              	.LASF24:
+ 1483 015a 55534255 		.ascii	"USBUART_PutChar\000"
+ 1483      4152545F 
+ 1483      50757443 
+ 1483      68617200 
+ 1484              	.LASF35:
+ 1485 016a 7374726C 		.ascii	"strlen\000"
+ 1485      656E00
+ 1486              	.LASF22:
+ 1487 0171 75736250 		.ascii	"usbPutFloat\000"
+ 1487      7574466C 
+ 1487      6F617400 
+ 1488              	.LASF28:
+ 1489 017d 55534255 		.ascii	"USBUART_CDC_Init\000"
+ 1489      4152545F 
+ 1489      4344435F 
+ 1489      496E6974 
+ 1489      00
+ 1490              	.LASF8:
+ 1491 018e 6C6F6E67 		.ascii	"long long unsigned int\000"
+ 1491      206C6F6E 
+ 1491      6720756E 
+ 1491      7369676E 
+ 1491      65642069 
+ 1492              	.LASF33:
+ 1493 01a5 6C696E65 		.ascii	"line\000"
+ 1493      00
+ 1494              	.LASF29:
+ 1495 01aa 55534255 		.ascii	"USBUART_DataIsReady\000"
+ 1495      4152545F 
+ 1495      44617461 
+ 1495      49735265 
+ 1495      61647900 
+ 1496              	.LASF41:
+ 1497 01be 68616E64 		.ascii	"handle_usb\000"
+ 1497      6C655F75 
+ 1497      736200
+ 1498              	.LASF26:
+ 1499 01c9 75736242 		.ascii	"usbBufCount\000"
+ 1499      7566436F 
+ 1499      756E7400 
+ 1500              	.LASF21:
+ 1501 01d5 75736250 		.ascii	"usbPutInt16\000"
+ 1501      7574496E 
+ 1501      74313600 
+ 1502              	.LASF11:
+ 1503 01e1 696E7433 		.ascii	"int32_t\000"
+ 1503      325F7400 
+ 1504              	.LASF39:
+ 1505 01e9 7573625F 		.ascii	"usb_uart.c\000"
+ 1505      75617274 
+ 1505      2E6300
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 31
+
+
+ 1506              	.LASF17:
+ 1507 01f4 73697A65 		.ascii	"sizetype\000"
+ 1507      74797065 
+ 1507      00
+ 1508              	.LASF7:
+ 1509 01fd 6C6F6E67 		.ascii	"long long int\000"
+ 1509      206C6F6E 
+ 1509      6720696E 
+ 1509      7400
+ 1510              	.LASF15:
+ 1511 020b 63686172 		.ascii	"char\000"
+ 1511      00
+ 1512              	.LASF30:
+ 1513 0210 55534255 		.ascii	"USBUART_GetChar\000"
+ 1513      4152545F 
+ 1513      47657443 
+ 1513      68617200 
+ 1514              	.LASF3:
+ 1515 0220 73686F72 		.ascii	"short int\000"
+ 1515      7420696E 
+ 1515      7400
+ 1516              	.LASF12:
+ 1517 022a 75696E74 		.ascii	"uint8\000"
+ 1517      3800
+ 1518              	.LASF23:
+ 1519 0230 75736250 		.ascii	"usbPutChar\000"
+ 1519      75744368 
+ 1519      617200
+ 1520              	.LASF5:
+ 1521 023b 6C6F6E67 		.ascii	"long int\000"
+ 1521      20696E74 
+ 1521      00
+ 1522              	.LASF16:
+ 1523 0244 6C6F6E67 		.ascii	"long double\000"
+ 1523      20646F75 
+ 1523      626C6500 
+ 1524              	.LASF1:
+ 1525 0250 7369676E 		.ascii	"signed char\000"
+ 1525      65642063 
+ 1525      68617200 
+ 1526              	.LASF40:
+ 1527 025c 433A5C55 		.ascii	"C:\\Users\\npat025\\Dropbox (Uni of Auckland)\\CS30"
+ 1527      73657273 
+ 1527      5C6E7061 
+ 1527      74303235 
+ 1527      5C44726F 
+ 1528 028b 315C3230 		.ascii	"1\\2022\\design test\\DT_cs301_motor_model_v1.cydsn"
+ 1528      32325C64 
+ 1528      65736967 
+ 1528      6E207465 
+ 1528      73745C44 
+ 1529 02bb 00       		.ascii	"\000"
+ 1530              	.LASF32:
+ 1531 02bc 666C6167 		.ascii	"flag_KB_string\000"
+ 1531      5F4B425F 
+ 1531      73747269 
+ 1531      6E6700
+ARM GAS  C:\Users\npat025\AppData\Local\Temp\ccakDGul.s 			page 32
+
+
+ 1532              	.LASF36:
+ 1533 02cb 73707269 		.ascii	"sprintf\000"
+ 1533      6E746600 
+ 1534              		.ident	"GCC: (GNU Tools for ARM Embedded Processors) 5.4.1 20160609 (release) [ARM/embedded-5-bran
